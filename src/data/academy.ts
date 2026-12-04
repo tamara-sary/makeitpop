@@ -1,0 +1,41 @@
+// Make It Happen Academy — the paid course layer on top of Make It Pop.
+// Content follows 00-strategy/strategy.md. Flagship = AI for Designers (beachhead).
+
+export const ACADEMY_TAGLINE = 'Learn AI. Ship real work.'
+
+export const ACADEMY_DESC =
+  'Make It Happen Academy teaches designers and creators to use AI on real work — ' +
+  'workflows you ship, not prompts you collect. Live, teacher-led, small groups.'
+
+// Paste the live waitlist URL (Google Form) here once it exists.
+export const WAITLIST_URL = ''
+
+export type Workflow = { title: string; what: string }
+
+export const FLAGSHIP = {
+  slug: 'ai-for-designers',
+  title: 'AI for Designers',
+  tagline: 'Build a real AI workflow on your own design work — and ship it.',
+  area: 'AI for Creativity',
+  status: 'live' as const,
+  price: '€49 founding · €149 after',
+  format: 'Two live sessions · one week apart · build on your own project',
+  workflows: [
+    { title: 'LLM → Figma', what: 'ChatGPT for ideation — concept, flow, copy — then into Figma.' },
+    { title: 'Claude → Figma', what: 'Claude connected to Figma via MCP — no copy-paste.' },
+    { title: 'Figma → Claude Code', what: 'Ship a working prototype straight from your screens.' },
+    { title: 'AI moodboards in HTML', what: 'Generate a moodboard as a live page, not a static image.' },
+    { title: 'FigJam + AI', what: 'Brainstorm, wireframe and plan with AI assistance.' },
+  ] as Workflow[],
+}
+
+export const TRACKS = [
+  { area: 'AI for Creativity', blurb: 'Designers, artists, makers. Taste + shipped portfolio.', status: 'live' as const },
+  { area: 'AI for Business', blurb: 'Marketing, ops, client work. Systems, not hacks.', status: 'soon' as const },
+  { area: 'AI for Education', blurb: 'Teachers and schools. Live PD + classroom workflows.', status: 'soon' as const },
+  { area: 'AI for Everyday Life', blurb: 'Free guides to start — no course needed yet.', status: 'soon' as const },
+]
+
+export const FOUNDER = {
+  line: 'Built by a designer who ships: two live websites and an AI-tutor product for a client — not theory.',
+}
