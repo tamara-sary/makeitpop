@@ -1,2 +1,4 @@
-// The landing page lives in src/landing (Poster layout, chosen 2026-10-15 from the landing lab).
-export { default } from '../landing/LandingA'
+// The landing is now the Make It Happen landing (Kids + AI courses).
+// The design-gym poster landing is preserved at src/landing/LandingA.tsx —
+// restore it by reverting this file.
+export { default } from './KidsLanding'

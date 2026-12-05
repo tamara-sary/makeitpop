@@ -13,6 +13,7 @@ import SteamRoom from './pages/SteamRoom'
 import Home from './pages/Home'
 import Profile from './pages/Profile'
 import Academy from './pages/Academy'
+import KidsBeta from './pages/KidsBeta'
 
 // Supabase sends people to the Site URL (often "/") when /auth/callback isn't on its Redirect URLs list.
 // If a sign-in token or error lands on any other page, hand it to the callback instead of dropping it.
@@ -61,6 +62,7 @@ export default function App() {
             <Route path="/day/:n" element={<DayPage />} />
             <Route path="/archive" element={<Archive />} />
             <Route path="/academy" element={<Academy />} />
+            <Route path="/kids" element={<KidsBeta />} />
             <Route path="/steam-room" element={<SteamRoom />} />
             <Route path="/me" element={<Profile />} />
             <Route path="/auth/callback" element={<AuthCallback />} />
