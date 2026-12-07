@@ -36,6 +36,7 @@
   --text-lead: var(--text-lead);
   --text-title-sm: var(--text-title-sm);
   --text-title: var(--text-title);
+  --text-display: var(--text-display);
   --font-display: var(--font-display);
   --font-sans: var(--font-sans);
   --font-pixel: var(--font-pixel);

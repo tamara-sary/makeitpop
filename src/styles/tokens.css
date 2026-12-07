@@ -36,6 +36,7 @@
   --p-size-22: 22px;
   --p-size-24: 24px;
   --p-size-30: 30px;
+  --p-size-42: 42px;
   --p-font-bricolage: "Bricolage Grotesque", "Arial Black", system-ui, sans-serif;
   --p-font-figtree: "Figtree", system-ui, -apple-system, sans-serif;
   --p-font-silkscreen: "Silkscreen", ui-monospace, monospace;
@@ -76,6 +77,7 @@
   --text-lead: var(--p-size-17);
   --text-title-sm: var(--p-size-22);
   --text-title: var(--p-size-30);
+  --text-display: var(--p-size-42);
   --font-display: var(--p-font-bricolage);
   --font-sans: var(--p-font-figtree);
   --font-pixel: var(--p-font-silkscreen);

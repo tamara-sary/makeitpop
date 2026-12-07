@@ -54,10 +54,11 @@ export default function Academy() {
           <div className="ac-enter-3 grid gap-3 sm:grid-cols-3">
             <div className="win bg-paper p-4">
               <span className="font-pixel text-caption uppercase text-muted">Price</span>
-              <p className="font-display text-title-sm font-extrabold text-ink">
-                €49 <span className="font-sans text-body-sm font-medium text-muted">founding</span>
-              </p>
-              <p className="text-body-sm text-muted">€149 after · less than a month of your design-tool subscription</p>
+              <div className="flex items-center gap-2">
+                <span className="pop-sticker font-display text-title-sm font-extrabold">€49</span>
+                <span className="text-body-sm font-medium text-muted line-through">€149</span>
+              </div>
+              <p className="text-body-sm text-muted">founding · less than a month of your design-tool subscription</p>
             </div>
             <div className="win bg-paper p-4">
               <span className="font-pixel text-caption uppercase text-muted">Seats</span>
@@ -221,6 +222,19 @@ export default function Academy() {
           .
         </p>
       </section>
+
+      {/* ================= STICKY CTA ================= */}
+      <div className="sticky bottom-0 z-10 border-t-2 border-ink bg-sun px-4 py-3">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="font-display font-extrabold text-ink">€49 founding</span>
+            <span className="text-body-sm text-muted">· 8–15 seats · 2 live sessions · full refund before Session 2</span>
+          </div>
+          <a className="btn" href={waitlistHref}>
+            Get on the waitlist <span aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+      </div>
     </div>
   )
 }
