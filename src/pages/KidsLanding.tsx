@@ -145,7 +145,7 @@ export default function KidsLanding() {
               20-minute English lessons that feel like play, not school.
             </p>
             <div className="mih-enter-3 flex flex-wrap items-center gap-3">
-              <button className="btn" onClick={() => nav('/kids')}>
+              <button className="btn" onClick={() => nav('/kids/beta')}>
                 Get early access <span className="arrow" aria-hidden="true">&rarr;</span>
               </button>
               <a className="btn btn-ghost" href="#method">
