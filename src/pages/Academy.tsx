@@ -1,153 +1,221 @@
-import { Win } from '../components/ui'
-import { ACADEMY_TAGLINE, ACADEMY_DESC, FLAGSHIP, TRACKS, FOUNDER, WAITLIST_URL } from '../data/academy'
-import { KIDS_DESC, KIDS_INTERESTS, KIDS_METHOD, KIDS_LEVELS, KIDS_HOW, KIDS_WAITLIST_URL, type KidsStep } from '../data/kids'
+import { FLAGSHIP, TRACKS, FOUNDER, WAITLIST_URL } from '../data/academy'
 
-const Tick = (
-  <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" className="mt-1 shrink-0">
-    <path d="M2 7l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-)
+const WHY_POINTS = [
+  { k: 'I\u2019m a designer, not a career teacher', v: 'I learned AI by shipping two live products and an AI-tutor for a client \u2014 not by taking courses.' },
+  { k: 'Most AI courses are theory dumps', v: 'They teach you prompts. This is a working session: you bring one real project and ship a workflow on it.' },
+  { k: 'The market pays for top-level work', v: 'Getting there alone is hard. A live cohort gets you reps, feedback, and a thing you can show.' },
+]
 
-const whoChip: Record<KidsStep['who'], string> = {
-  'Teacher': 'bg-sky',
-  'AI': 'bg-pink',
-  'Teacher + AI': 'bg-mint',
-}
+const SESSION_FLOW = [
+  { n: '1', title: 'Session 1', sub: 'Concept \u2192 copy \u2192 flow', what: 'You take a real project from idea to structure with ChatGPT and Claude \u2014 concept, flow, copy \u2014 straight into Figma.' },
+  { n: '2', title: 'The week between', sub: 'You ship it', what: 'One week to build on your own project. You hit a wall, you bring it back \u2014 that\u2019s the point.' },
+  { n: '3', title: 'Session 2', sub: 'Prototype + polish', what: 'Turn your screens into a working prototype with Claude Code, and polish your AI workflow so it keeps working after the cohort.' },
+]
 
-// The "Make It Happen [Academy]" / "Make It Happen [Kids]" section banner.
-// The word sits in the same sun "pop" sticker as the logo's "pop".
-function SectionHeading({ word, label }: { word: string; label?: string }) {
-  return (
-    <h2 className="flex flex-wrap items-center gap-x-3 gap-y-2 text-title">
-      Make It Happen <span className="pop-sticker">{word}</span>
-      {label && <span className="pop-sticker text-caption">{label}</span>}
-    </h2>
-  )
-}
+const TRACK_COLORS = ['bg-mint', 'bg-sky', 'bg-pink', 'bg-cream']
 
 export default function Academy() {
+  const waitlistHref = WAITLIST_URL || '#waitlist'
+
   return (
-    <div className="grid gap-8">
-      <header className="grid gap-3">
-        <p className="font-pixel text-caption uppercase text-muted">Make It Happen</p>
-        <h1 className="text-title">Academy &amp; Kids</h1>
-        <p className="max-w-[60ch] text-lead text-muted">
-          Two programs, one brand. The Academy teaches designers and creators to use AI on real work.
-          The Kids program teaches English through what each child already loves.
-        </p>
-      </header>
+    <div className="w-full overflow-x-clip">
+      <style>{`
+        @keyframes ac-fade-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+        .ac-enter { animation: ac-fade-up .6s ease-out both; }
+        .ac-enter-2 { animation: ac-fade-up .6s .12s ease-out both; }
+        .ac-enter-3 { animation: ac-fade-up .6s .24s ease-out both; }
+        .ac-card { transition: transform .18s ease, box-shadow .18s ease; }
+        .ac-card:hover { transform: translateY(-3px); }
+        @media (prefers-reduced-motion: reduce) {
+          .ac-enter, .ac-enter-2, .ac-enter-3 { animation: none; }
+          .ac-card { transition: none; }
+          .ac-card:hover { transform: none; }
+        }
+      `}</style>
 
-      {/* ---------- Academy ---------- */}
-      <section className="grid gap-6">
-        <SectionHeading word="Academy" />
-        <p className="font-display text-title-sm font-extrabold">{ACADEMY_TAGLINE}</p>
-        <p className="max-w-[60ch] text-lead text-muted">{ACADEMY_DESC}</p>
+      {/* ================= HERO ================= */}
+      <section className="relative border-b-2 border-ink bg-sun">
+        <div
+          className="pointer-events-none absolute inset-0 opacity-[0.13]"
+          style={{ backgroundImage: 'radial-gradient(var(--color-ink) 1.5px, transparent 1.5px)', backgroundSize: '16px 16px' }}
+          aria-hidden="true"
+        />
+        <div className="relative mx-auto grid max-w-6xl gap-8 px-4 py-14 sm:py-20">
+          <p className="ac-enter font-pixel text-caption uppercase text-ink">
+            Make It Happen <span className="pop-sticker">Academy</span>
+          </p>
+          <h1 className="ac-enter-2 text-[clamp(44px,7vw,80px)] leading-[0.96] text-ink">Learn AI. Ship real work.</h1>
+          <p className="ac-enter-3 max-w-[56ch] text-lead text-ink">
+            You&rsquo;re not behind on AI. You just haven&rsquo;t shipped with it yet. One real project, one live cohort, one working
+            AI workflow you can show.
+          </p>
 
-        <Win title="Flagship · live cohort" bodyClass="grid gap-5 p-4 sm:p-6">
-          <div className="grid gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="chip bg-mint">{FLAGSHIP.area}</span>
-              <span className="chip">{FLAGSHIP.status === 'live' ? 'Open' : 'Soon'}</span>
-              <span className="chip">{FLAGSHIP.price}</span>
+          {/* the three things she asked to be unmistakable */}
+          <div className="ac-enter-3 grid gap-3 sm:grid-cols-3">
+            <div className="win bg-paper p-4">
+              <span className="font-pixel text-caption uppercase text-muted">Price</span>
+              <p className="font-display text-title-sm font-extrabold text-ink">
+                €49 <span className="font-sans text-body-sm font-medium text-muted">founding</span>
+              </p>
+              <p className="text-body-sm text-muted">€149 after · less than a month of your design-tool subscription</p>
             </div>
-            <h3 className="text-title-sm">{FLAGSHIP.title}</h3>
-            <p className="text-lead">{FLAGSHIP.tagline}</p>
-            <p className="text-body-sm text-muted">{FLAGSHIP.format}</p>
+            <div className="win bg-paper p-4">
+              <span className="font-pixel text-caption uppercase text-muted">Seats</span>
+              <p className="font-display text-title-sm font-extrabold text-ink">8–15</p>
+              <p className="text-body-sm text-muted">Small enough that every project gets real feedback</p>
+            </div>
+            <div className="win bg-paper p-4">
+              <span className="font-pixel text-caption uppercase text-muted">Format</span>
+              <p className="font-display text-title-sm font-extrabold text-ink">2 live sessions</p>
+              <p className="text-body-sm text-muted">One week apart · built on your own project · online</p>
+            </div>
           </div>
 
-          <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2">
-            {FLAGSHIP.workflows.map((w) => (
-              <li key={w.title} className="flex items-start gap-2 text-ink">
-                {Tick}
-                <span className="text-body">
-                  <span className="font-bold">{w.title}</span>
-                  <span className="text-muted"> — {w.what}</span>
-                </span>
-              </li>
+          <div className="ac-enter-3 flex flex-wrap items-center gap-3">
+            <a className="btn" href={waitlistHref}>
+              Get on the waitlist <span aria-hidden="true">&rarr;</span>
+            </a>
+            <span className="text-caption text-ink">First-come, first-served · no spam</span>
+          </div>
+        </div>
+      </section>
+
+      {/* ================= WHY ================= */}
+      <section className="border-b-2 border-ink bg-paper">
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-14 lg:grid-cols-[0.9fr_1.1fr]">
+          <div className="grid gap-3">
+            <p className="font-pixel text-caption uppercase text-muted">Why I&rsquo;m doing this</p>
+            <h2 className="text-[clamp(28px,4vw,40px)] leading-tight text-ink">
+              I was a designer job-hunting, and the AI courses I found taught prompts, not shipping.
+            </h2>
+          </div>
+          <div className="grid gap-3">
+            {WHY_POINTS.map((p) => (
+              <div key={p.k} className="win grid gap-1 bg-cream p-4">
+                <span className="font-bold text-ink">{p.k}</span>
+                <p className="text-body-sm text-muted">{p.v}</p>
+              </div>
             ))}
-          </ul>
-
-          <div className="flex flex-wrap items-center gap-3">
-            {WAITLIST_URL ? (
-              <a className="btn btn-sun" href={WAITLIST_URL}>Join the waitlist</a>
-            ) : (
-              <span className="btn btn-sun opacity-70" aria-disabled="true">Waitlist opens soon</span>
-            )}
-            <span className="text-caption text-muted">Founding cohort · 8–15 seats</span>
           </div>
-        </Win>
+        </div>
+      </section>
 
-        <section className="grid gap-3">
-          <h3 className="text-title-sm">Tracks</h3>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {TRACKS.map((t) => (
-              <div key={t.area} className="win grid content-start gap-2 p-4">
-                <div className="flex items-center gap-2">
-                  <span className="font-bold">{t.area}</span>
-                  <span className={'chip ' + (t.status === 'live' ? 'bg-mint' : '')}>{t.status === 'live' ? 'Open' : 'Soon'}</span>
+      {/* ================= FLAGSHIP ================= */}
+      <section className="mx-auto grid max-w-6xl gap-8 px-4 py-14">
+        <div className="grid gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="chip bg-mint">{FLAGSHIP.area}</span>
+            <span className="chip bg-pink">Flagship · open</span>
+          </div>
+          <h2 className="text-[clamp(30px,5vw,48px)] leading-tight text-ink">{FLAGSHIP.title}</h2>
+          <p className="font-display text-title-sm font-extrabold text-ink">{FLAGSHIP.tagline}</p>
+        </div>
+
+        <div className="grid gap-2">
+          <p className="font-pixel text-caption uppercase text-muted">What you&rsquo;ll ship</p>
+          <p className="max-w-[56ch] text-body text-muted">{FLAGSHIP.format}</p>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {FLAGSHIP.workflows.map((w, i) => (
+            <div key={w.title} className="ac-card win grid content-start gap-2 bg-paper p-4">
+              <div className="flex items-center gap-2">
+                <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center border-2 border-ink bg-sun font-pixel text-micro text-ink">
+                  {i + 1}
+                </span>
+                <span className="font-bold text-ink">{w.title}</span>
+              </div>
+              <p className="text-body-sm text-muted">{w.what}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ================= SESSION FLOW ================= */}
+      <section className="border-y-2 border-ink bg-cream">
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-14">
+          <div className="grid gap-2">
+            <p className="font-pixel text-caption uppercase text-muted">How the cohort works</p>
+            <h2 className="text-[clamp(28px,4vw,40px)] leading-tight text-ink">A working session, not a course.</h2>
+          </div>
+          <div className="grid gap-4 md:grid-cols-3">
+            {SESSION_FLOW.map((s) => (
+              <div key={s.n} className="ac-card win grid content-start gap-3 p-5 bg-paper">
+                <div className="flex items-center gap-3">
+                  <span className="font-display text-[32px] font-extrabold leading-none text-ink">{s.n}</span>
+                  <div>
+                    <p className="font-bold text-ink">{s.title}</p>
+                    <p className="text-caption text-muted">{s.sub}</p>
+                  </div>
+                </div>
+                <p className="text-body-sm text-muted">{s.what}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ================= PRICE + SEATS (repeated, unmistakable) ================= */}
+      <section id="waitlist" className="mx-auto grid max-w-6xl gap-8 px-4 py-14">
+        <div className="grid gap-2">
+          <p className="font-pixel text-caption uppercase text-muted">Founding cohort</p>
+          <h2 className="text-[clamp(28px,4vw,40px)] leading-tight text-ink">€49 to ship your first AI workflow.</h2>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="win grid content-start gap-3 bg-sun p-5">
+            <span className="font-pixel text-caption uppercase text-ink">The price</span>
+            <p className="font-display text-[40px] font-extrabold leading-none text-ink">
+              €49 <span className="font-sans text-body text-ink">founding</span>
+            </p>
+            <p className="text-body-sm text-ink">€149 after the founding cohort. Less than a month of your design-tool subscription.</p>
+          </div>
+          <div className="win grid content-start gap-3 bg-pink p-5">
+            <span className="font-pixel text-caption uppercase text-ink">The seats</span>
+            <p className="font-display text-[40px] font-extrabold leading-none text-ink">8–15</p>
+            <p className="text-body-sm text-ink">Founding cohort, first-come first-served. Two live sessions, one week apart, online.</p>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <a className="btn" href={waitlistHref}>
+            Get on the waitlist <span aria-hidden="true">&rarr;</span>
+          </a>
+          <span className="text-caption text-muted">No spam · you&rsquo;ll hear when the cohort opens</span>
+        </div>
+      </section>
+
+      {/* ================= TRACKS ================= */}
+      <section className="border-y-2 border-ink bg-paper">
+        <div className="mx-auto grid max-w-6xl gap-6 px-4 py-14">
+          <div className="grid gap-2">
+            <p className="font-pixel text-caption uppercase text-muted">Where you go next</p>
+            <h2 className="text-[clamp(28px,4vw,40px)] leading-tight text-ink">Tracks.</h2>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {TRACKS.map((t, i) => (
+              <div key={t.area} className={'win grid content-start gap-2 p-4 ' + TRACK_COLORS[i % TRACK_COLORS.length]}>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold text-ink">{t.area}</span>
+                  <span className={'chip ' + (t.status === 'live' ? 'bg-paper' : '')}>{t.status === 'live' ? 'Open' : 'Soon'}</span>
                 </div>
                 <p className="text-body-sm text-muted">{t.blurb}</p>
               </div>
             ))}
           </div>
-        </section>
-
-        <section className="note">
-          <p className="font-bold">Built by a practitioner</p>
-          <p className="text-body text-muted">{FOUNDER.line}</p>
-        </section>
+        </div>
       </section>
 
-      {/* ---------- Kids ---------- */}
-      <section className="grid gap-6">
-        <SectionHeading word="Kids" label="English" />
-        <p className="max-w-[60ch] text-lead text-muted">{KIDS_DESC}</p>
-
-        <div className="flex flex-wrap gap-2">
-          {KIDS_INTERESTS.map((i) => (
-            <span key={i} className="chip">{i}</span>
-          ))}
+      {/* ================= FOUNDER ================= */}
+      <section className="mx-auto grid max-w-6xl gap-6 px-4 py-14">
+        <div className="note bg-cream">
+          <p className="font-bold text-ink">Built by a practitioner</p>
+          <p className="text-body text-muted">{FOUNDER.line}</p>
         </div>
-
-        <div className="grid gap-3 sm:grid-cols-2">
-          {KIDS_METHOD.map((s) => (
-            <div key={s.n} className="win grid content-start gap-2 p-4">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-display font-extrabold text-lead">{s.n}. {s.move}</span>
-                <span className={'chip ' + whoChip[s.who]}>{s.who}</span>
-              </div>
-              <p className="text-body-sm text-muted">{s.what}</p>
-            </div>
-          ))}
-        </div>
-
-        <div className="grid gap-3 sm:grid-cols-3">
-          {KIDS_LEVELS.map((l) => (
-            <div key={l.name} className="win grid content-start gap-2 p-4">
-              <span className="font-pixel text-caption uppercase text-muted">{l.band}</span>
-              <span className="font-bold">{l.name}</span>
-              <p className="text-body-sm text-muted">{l.what}</p>
-            </div>
-          ))}
-        </div>
-
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {KIDS_HOW.map((h) => (
-            <div key={h.title} className="win grid content-start gap-2 p-4">
-              <span className="font-bold">{h.title}</span>
-              <p className="text-body-sm text-muted">{h.what}</p>
-            </div>
-          ))}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
-          {KIDS_WAITLIST_URL ? (
-            <a className="btn btn-sun" href={KIDS_WAITLIST_URL}>Join the kids waitlist</a>
-          ) : (
-            <span className="btn btn-sun opacity-70" aria-disabled="true">Kids waitlist opens soon</span>
-          )}
-          <span className="text-caption text-muted">Supervised small groups · parental consent for everything</span>
-        </div>
+        <p className="text-caption text-muted">
+          Make It Happen <span className="pop-sticker">Kids</span> — English for kids 6–11, built around what they love — lives on the{' '}
+          <a className="font-bold text-ink underline decoration-2 underline-offset-4" href="/">
+            home page
+          </a>
+          .
+        </p>
       </section>
     </div>
   )
