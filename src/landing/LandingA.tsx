@@ -53,6 +53,28 @@ export default function LandingA() {
 
       <Showcase />
 
+      {/* The bridge: practice here, ship with AI in the Academy, kids over there */}
+      <section className="border-y-2 border-ink bg-paper">
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 md:grid-cols-2">
+          <div className="grid content-start gap-4">
+            <p className="caption-box inline-block">The next step</p>
+            <h2 className="cond text-[clamp(32px,4.5vw,56px)] uppercase text-ink">Sharpen your eye here. Ship with AI in the Academy.</h2>
+            <p className="max-w-[48ch] text-lead text-muted">
+              Make It Pop is the daily practice. When you&rsquo;re ready to ship real work with AI, the Academy is the paid cohort
+              &mdash; two live sessions, one live prototype.
+            </p>
+            <a className="btn" href="/academy">Learn AI. Ship real work. &rarr;</a>
+          </div>
+          <div className="grid content-start gap-4">
+            <p className="caption-box inline-block">For the kids</p>
+            <h2 className="cond text-[clamp(28px,3.5vw,44px)] uppercase text-ink">English, built around what your child loves.</h2>
+            <p className="max-w-[44ch] text-lead text-muted">
+              Make It Happen Kids turns a child&rsquo;s obsession into 20-minute English lessons. For Spanish-speaking parents.
+            </p>
+            <a className="btn btn-ghost" href="/kids">Explore Kids</a>
+          </div>
+        </div>
+      </section>
 
       <section className="relative overflow-hidden border-b-2 border-ink bg-pop-blue">
         <div className="halftone halftone-hero pointer-events-none absolute inset-y-0 right-0 w-1/3 max-lg:hidden" style={{ ['--dot-alpha' as string]: '30%' }} />
