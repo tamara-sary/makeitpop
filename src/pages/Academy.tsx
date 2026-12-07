@@ -7,9 +7,9 @@ const WHY_POINTS = [
 ]
 
 const SESSION_FLOW = [
-  { n: '1', title: 'Session 1', sub: 'Concept \u2192 copy \u2192 flow', what: 'You take a real project from idea to structure with ChatGPT and Claude \u2014 concept, flow, copy \u2014 straight into Figma.' },
-  { n: '2', title: 'The week between', sub: 'You ship it', what: 'One week to build on your own project. You hit a wall, you bring it back \u2014 that\u2019s the point.' },
-  { n: '3', title: 'Session 2', sub: 'Prototype + polish', what: 'Turn your screens into a working prototype with Claude Code, and polish your AI workflow so it keeps working after the cohort.' },
+  { n: '1', title: 'Session 1 · Think with AI', sub: 'Wireframe + 3–5 directions', what: 'FigJam + AI to plan, then ChatGPT/Claude to ideate. You leave with a wireframe and 3–5 directions on your own brief.' },
+  { n: '2', title: 'The week between', sub: 'You ship it', what: 'An AI moodboard in HTML (day 3) and your Claude + Figma setup (day 5). About 30–60 minutes of building a day.' },
+  { n: '3', title: 'Session 2 · Build with AI', sub: 'Live prototype + Ship Day', what: 'Claude → Figma via MCP, then Figma → Claude Code. You ship a live HTML prototype — a URL you can send a client.' },
 ]
 
 const TRACK_COLORS = ['bg-mint', 'bg-sky', 'bg-pink', 'bg-cream']
@@ -62,7 +62,7 @@ export default function Academy() {
             <div className="win bg-paper p-4">
               <span className="font-pixel text-caption uppercase text-muted">Seats</span>
               <p className="font-display text-title-sm font-extrabold text-ink">8–15</p>
-              <p className="text-body-sm text-muted">Small enough that every project gets real feedback</p>
+              <p className="text-body-sm text-muted">We cap it at 15 seats so everyone actually ships</p>
             </div>
             <div className="win bg-paper p-4">
               <span className="font-pixel text-caption uppercase text-muted">Format</span>
@@ -174,6 +174,10 @@ export default function Academy() {
             <p className="text-body-sm text-ink">Founding cohort, first-come first-served. Two live sessions, one week apart, online.</p>
           </div>
         </div>
+        <p className="max-w-[64ch] text-body-sm text-muted">
+          Full refund before Session 2. You&rsquo;ll need a Claude Pro subscription (~$20/mo) and a free Figma account &mdash; everything
+          else we use is free.
+        </p>
         <div className="flex flex-wrap items-center gap-3">
           <a className="btn" href={waitlistHref}>
             Get on the waitlist <span aria-hidden="true">&rarr;</span>
