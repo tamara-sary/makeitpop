@@ -4,22 +4,22 @@
 export const ACADEMY_TAGLINE = 'Learn AI. Ship real work.'
 
 export const ACADEMY_DESC =
-  'Make It Happen Academy teaches designers and creators to use AI on real work — ' +
-  'workflows you ship, not prompts you collect. Live, teacher-led, small groups.'
+  "You're not behind on AI. You just haven't shipped with it yet."
 
-// Paste the live waitlist URL (Google Form) here once it exists.
-export const WAITLIST_URL = ''
+export const WAITLIST_URL = 'https://tally.so/r/db6DDV'
 
 export type Workflow = { title: string; what: string }
 
 export const FLAGSHIP = {
   slug: 'ai-for-designers',
   title: 'AI for Designers',
-  tagline: 'Build a real AI workflow on your own design work — and ship it.',
+  tagline: 'A working session, not a course. You bring one real project and leave with a working AI workflow built on it.',
   area: 'AI for Creativity',
   status: 'live' as const,
-  price: '€49 founding · €149 after',
-  format: 'Two live sessions · one week apart · build on your own project',
+  price: '€49',
+  priceAfter: '€149',
+  priceLine: 'Less than a month of your design-tool subscription.',
+  format: 'Two live sessions · one week apart · built on your own project. No toy demos, no theory dumps.',
   workflows: [
     { title: 'LLM → Figma', what: 'ChatGPT for ideation — concept, flow, copy — then into Figma.' },
     { title: 'Claude → Figma', what: 'Claude connected to Figma via MCP — no copy-paste.' },
