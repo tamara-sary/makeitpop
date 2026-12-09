@@ -42,10 +42,14 @@
 
   /* ---------- nav ---------- */
   header.nav{position:sticky;top:0;z-index:30;background:var(--cream);border-bottom:var(--border)}
-  .nav-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0}
+  .nav-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0}
   .logo{font-family:'Fredoka';font-weight:700;font-size:20px;display:flex;align-items:center;gap:8px;text-decoration:none}
   .logo .dot{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--coral);border:2px solid var(--ink);transform:translateY(-1px)}
   .logo em{font-style:normal;background:var(--sun);padding:1px 7px;border:2px solid var(--ink);border-radius:8px;transform:rotate(-2deg);display:inline-block}
+  .kids-nav{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+  .kids-nav a{font-family:'Fredoka';font-weight:600;font-size:16px;text-decoration:none;color:var(--ink);padding:6px 12px;border-radius:10px}
+  .kids-nav a:hover{background:var(--sun)}
+  .kids-nav a[aria-current="page"]{background:var(--ink);color:var(--paper)}
 
   /* ---------- buttons ---------- */
   .btn{
@@ -158,6 +162,12 @@
 <header class="nav">
   <div class="wrap nav-inner">
     <a class="logo" href="#top"><span class="dot"></span> Make it happen<em>kids</em></a>
+    <nav class="kids-nav" aria-label="Main">
+      <a href="/">About</a>
+      <a href="/academy">Academy</a>
+      <a href="/kids.html" aria-current="page">Kids</a>
+      <a href="/steam-room">Games</a>
+    </nav>
     <a class="btn btn-sm ghost" href="#lista">Lista de espera</a>
   </div>
 </header>

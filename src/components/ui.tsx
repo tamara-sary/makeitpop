@@ -1,7 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type HTMLAttributes, type ReactNode } from 'react'
 import { NavLink, Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
-import { TODAY } from '../data/days'
 import { copyText } from '../lib/store'
 import { useProfile } from '../lib/profile'
 import { useStored } from '../lib/store'
@@ -33,12 +32,11 @@ export function MenuBar() {
     <header className="sticky top-0 z-30 border-b-2 border-ink bg-paper">
       <nav className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2 text-[15px] font-semibold" aria-label="Main">
         <span className="mr-2"><Logo size={20} /></span>
-        <NavLink to="/today" className={link}>Today</NavLink>
-        <NavLink to="/archive" className={link}>Archive</NavLink>
+        <a className="px-2 py-1 no-underline text-ink hover:bg-sun" href="/">About</a>
         <a className="px-2 py-1 no-underline text-ink hover:bg-sun" href="/academy">Academy</a>
-        <NavLink to="/steam-room" className={link}>Steam room</NavLink>
         <a className="px-2 py-1 no-underline text-ink hover:bg-sun" href="/kids.html">Kids</a>
-        <span className="ml-auto font-pixel text-[12px]">DAY {String(TODAY).padStart(2, '0')} / 30</span>
+        <NavLink to="/steam-room" className={link}>Games</NavLink>
+        <span className="ml-auto" />
         <SoundToggle />
         {profile && user ? <AccountMenu name={profile.name} /> : <NavLink to="/me" className={link}>Join</NavLink>}
       </nav>
