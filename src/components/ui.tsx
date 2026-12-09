@@ -37,6 +37,7 @@ export function MenuBar() {
         <NavLink to="/archive" className={link}>Archive</NavLink>
         <NavLink to="/academy" className={link}>Academy</NavLink>
         <NavLink to="/steam-room" className={link}>Steam room</NavLink>
+        <a className="px-2 py-1 no-underline text-ink hover:bg-sun" href="/kids.html">Kids</a>
         <span className="ml-auto font-pixel text-[12px]">DAY {String(TODAY).padStart(2, '0')} / 30</span>
         <SoundToggle />
         {profile && user ? <AccountMenu name={profile.name} /> : <NavLink to="/me" className={link}>Join</NavLink>}
