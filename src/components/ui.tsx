@@ -35,7 +35,7 @@ export function MenuBar() {
         <span className="mr-2"><Logo size={20} /></span>
         <NavLink to="/today" className={link}>Today</NavLink>
         <NavLink to="/archive" className={link}>Archive</NavLink>
-        <NavLink to="/academy" className={link}>Academy</NavLink>
+        <a className="px-2 py-1 no-underline text-ink hover:bg-sun" href="/academy">Academy</a>
         <NavLink to="/steam-room" className={link}>Steam room</NavLink>
         <a className="px-2 py-1 no-underline text-ink hover:bg-sun" href="/kids.html">Kids</a>
         <span className="ml-auto font-pixel text-[12px]">DAY {String(TODAY).padStart(2, '0')} / 30</span>
