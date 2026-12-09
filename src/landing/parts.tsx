@@ -1,18 +1,18 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { track } from '../lib/analytics'
 import { load, save } from '../lib/store'
-import { Link } from 'react-router-dom'
 import { Sticky } from '../components/Stickies'
 import type { Crit } from '../data/days'
+import { WAITLIST_URL } from '../data/academy'
 import './pop.css'
 
 // ---------- real copy (honest: only things that are true today) ----------
-export const CTA = { to: '/today', label: 'Pin your first sticky' }
+export const CTA = { to: WAITLIST_URL, label: 'Get on the waitlist' }
 
 export const HERO_STICKIES: Crit[] = [
-  { id: 'l1', name: 'Jon', level: 'Mid', tag: '', agrees: 0, color: 'mint', text: '38% of what? Add units.', sample: true },
-  { id: 'l2', name: 'Priya', level: 'Senior', tag: '', agrees: 0, color: 'pink', text: 'Two CTAs fight. Pick one.', sample: true },
-  { id: 'l3', name: 'Marta', level: 'Senior', tag: '', agrees: 0, color: 'sun', text: 'The drop-off is the story.', sample: true },
+  { id: 'l1', name: 'ChatGPT', level: 'ideate', tag: '', agrees: 0, color: 'mint', text: 'Concept, flow and copy, then into Figma.', sample: true },
+  { id: 'l2', name: 'Claude', level: 'build', tag: '', agrees: 0, color: 'pink', text: 'Connected to Figma via MCP. No copy-paste.', sample: true },
+  { id: 'l3', name: 'You', level: 'shipped', tag: '', agrees: 0, color: 'sun', text: 'Your portfolio, live at a link you can share.', sample: true },
 ]
 
 // ---------- comic starburst ----------
@@ -62,19 +62,19 @@ export function PopButton({ to = CTA.to, children = CTA.label, tone = 'ink', siz
   const tones = { ink: 'bg-ink text-pop-sun', sun: 'bg-pop-sun text-ink', paper: 'bg-paper text-ink' }
   const sizes = { lg: 'px-7 py-4 text-lead', md: 'px-5 py-3 text-body' }
   return (
-    <Link to={to} data-sound="cta" onClick={() => track('landing_cta_clicked', { to })}
+    <a href={to} data-sound="cta" onClick={() => track('landing_cta_clicked', { to })}
       className={'inline-flex items-center gap-3 border-2 border-ink font-sans font-extrabold no-underline shadow-pop-lg transition-[translate,box-shadow] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-1 active:translate-y-1 active:shadow-pop-sm ' + tones[tone] + ' ' + sizes[size]}>
       {children} <span aria-hidden="true">→</span>
-    </Link>
+    </a>
   )
 }
 
 // ---------- the real design with stickies slapped on ----------
 export function DesignWithStickies({ className = '', tilt = -2.5 }: { className?: string; tilt?: number }) {
   return (
-    <div className={'relative ' + className} role="img" aria-label="Today's design, a finance dashboard, with three stickies pinned on it">
+    <div className={'relative ' + className} role="img" aria-label="A shipped project with the AI workflow pinned on it">
       <div className="win" style={{ rotate: `${tilt}deg` }}>
-        <div className="tbar"><span className="title">Day 01 · Dashboards</span></div>
+        <div className="tbar"><span className="title">Your project · Live</span></div>
         <img src="/days/day-01.png" alt="" className="block w-full" width={1392} height={988} />
       </div>
       <Sticky crit={HERO_STICKIES[0]} i={0} className="absolute -left-[6%] top-[52%] w-[34%] max-sm:p-2 max-sm:[&_p]:text-caption" />
@@ -86,10 +86,10 @@ export function DesignWithStickies({ className = '', tilt = -2.5 }: { className?
 
 // ---------- footer: the prototype note stays; nav + socials added ----------
 const FOOT_NAV = [
-  { to: '/today', label: 'Today' },
-  { to: '/archive', label: 'Archive' },
-  { to: '/steam-room', label: 'Steam room' },
-  { to: '/me', label: 'Your profile' },
+  { href: '/', label: 'About' },
+  { href: '/academy', label: 'Academy' },
+  { href: '/kids.html', label: 'Kids' },
+  { href: '/steam-room', label: 'Games' },
 ]
 const SOCIALS = [
   { href: 'https://www.linkedin.com/in/tamarasaribekyan', label: 'LinkedIn' },
@@ -102,7 +102,7 @@ export function SiteFooter() {
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-6 px-4 py-10 sm:px-6">
         <nav aria-label="Footer" className="flex flex-wrap items-center gap-2">
           {FOOT_NAV.map((l) => (
-            <Link key={l.to} to={l.to} className="border-2 border-ink bg-paper px-3 py-1.5 text-ui font-bold text-ink no-underline shadow-pop-sm hover:bg-pop-sun">{l.label}</Link>
+            <a key={l.href} href={l.href} className="border-2 border-ink bg-paper px-3 py-1.5 text-ui font-bold text-ink no-underline shadow-pop-sm hover:bg-pop-sun">{l.label}</a>
           ))}
         </nav>
         <div className="flex flex-wrap items-center gap-2">

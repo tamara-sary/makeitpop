@@ -34,8 +34,8 @@ export function useIntro() {
     <div className={'intro ' + (state === 'zooming' ? 'zooming' : state === 'leaving' ? 'zooming leaving' : '')} aria-hidden="true" onClick={() => setState('off')}>
       <div className="intro-card relative overflow-hidden border-2 border-ink bg-pop-pink shadow-pop-lg">
         <div className="intro-card-inner relative grid h-full content-between p-4">
-          <span className="caption-box w-fit text-micro">Day 01 / 30</span>
-          <p className="cond text-[44px] uppercase leading-[0.86]">Critique it.<br />Remix it.<br />Make it</p>
+          <span className="caption-box w-fit text-micro">AI courses</span>
+          <p className="cond text-[44px] uppercase leading-[0.86]">Learn AI.<br />Ship it.<br />Make it</p>
           <Burst className="h-[88px] w-[120px] -rotate-6 justify-self-start" spikes={16}><span className="cond text-[34px]">POP!</span></Burst>
         </div>
       </div>

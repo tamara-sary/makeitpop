@@ -103,7 +103,7 @@ export const dayByN = (n: number) => DAYS.find((d) => d.n === n)
 export type Crit = {
   id: string
   name: string
-  level: 'Mid' | 'Senior'
+  level: string
   tag: string
   text: string
   agrees: number
