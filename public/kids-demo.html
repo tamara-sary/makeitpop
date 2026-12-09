@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Make It Happen · Kids — Tu lección gratis</title>
+<title>Make It Happen · Kids — Tu lección interactiva</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -16,14 +16,13 @@
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
-  body{margin:0;font-family:'Nunito',system-ui,sans-serif;color:var(--ink);background:var(--cream);line-height:1.55;font-size:17px;-webkit-font-smoothing:antialiased}
+  body{margin:0;font-family:'Nunito',system-ui,sans-serif;color:var(--ink);background:var(--cream);line-height:1.5;font-size:17px;-webkit-font-smoothing:antialiased}
   h1,h2,h3{font-family:'Fredoka','Nunito',sans-serif;line-height:1.12;letter-spacing:-0.01em;margin:0;text-wrap:balance}
-  p{margin:0} a{color:inherit}
-  .wrap{max-width:760px;margin:0 auto;padding:0 22px}
+  p{margin:0} a{color:inherit} button{font-family:inherit}
+  .wrap{max-width:820px;margin:0 auto;padding:0 20px}
   :focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:4px}
 
-  /* nav */
-  header.nav{position:sticky;top:0;z-index:30;background:var(--cream);border-bottom:var(--border)}
+  header.nav{position:sticky;top:0;z-index:40;background:var(--cream);border-bottom:var(--border)}
   .nav-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0}
   .logo{font-family:'Fredoka';font-weight:700;font-size:20px;display:flex;align-items:center;gap:8px;text-decoration:none}
   .logo .dot{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--coral);border:2px solid var(--ink)}
@@ -33,58 +32,64 @@
   .kids-nav a:hover{background:var(--sun)}
   .kids-nav a[aria-current="page"]{background:var(--ink);color:var(--paper)}
 
-  /* buttons + form */
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:'Fredoka';font-weight:600;font-size:17px;padding:13px 22px;border:var(--border);border-radius:var(--r);background:var(--sun);color:var(--ink);cursor:pointer;text-decoration:none;box-shadow:4px 4px 0 var(--ink);transition:transform .12s ease,box-shadow .12s ease;min-height:48px}
   .btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
   .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
   .btn.ghost{background:var(--paper)}
   .btn.coral{background:var(--coral)}
 
-  main{padding:40px 0 72px}
+  main{padding:32px 0 60px}
   .kicker{display:inline-block;font-family:'Fredoka';font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase;background:var(--mint);border:var(--border);border-radius:999px;padding:5px 12px;margin-bottom:16px}
-  h1{font-size:clamp(30px,5vw,44px);margin-bottom:12px}
+  h1{font-size:clamp(28px,5vw,42px);margin-bottom:12px}
   .sub{color:var(--muted);font-size:18px;max-width:52ch}
 
-  /* onboarding form */
-  .panel{background:var(--paper);border:var(--border);border-radius:20px;box-shadow:8px 8px 0 var(--ink);padding:32px;margin-top:28px}
-  .field{display:grid;gap:6px;margin-bottom:18px}
+  .panel{background:var(--paper);border:var(--border);border-radius:20px;box-shadow:8px 8px 0 var(--ink);padding:28px;margin-top:24px}
+  .field{display:grid;gap:6px;margin-bottom:16px}
   .field label{font-family:'Fredoka';font-weight:600;font-size:15px}
-  .field select,.field input{width:100%;font-family:'Nunito';font-size:16px;padding:12px 13px;border:var(--border);border-radius:10px;background:var(--cream);color:var(--ink);-webkit-appearance:none;appearance:none}
+  .field select{width:100%;font-family:'Nunito';font-size:16px;padding:12px 13px;border:var(--border);border-radius:10px;background:var(--cream);color:var(--ink);-webkit-appearance:none;appearance:none}
   .hint{color:var(--muted);font-size:13px}
 
-  /* lesson view */
-  .lesson-head{display:grid;gap:14px;background:var(--sun);border:var(--border);border-radius:20px;box-shadow:8px 8px 0 var(--ink);padding:28px;margin-top:28px}
-  .lesson-head .theme{font-family:'Fredoka';font-weight:700;font-size:clamp(26px,5vw,36px)}
-  .lesson-head .hero{font-size:18px;font-weight:600}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-  .chip{font-family:'Fredoka';font-weight:500;font-size:14px;padding:6px 12px;border:var(--border);border-radius:999px;background:var(--paper);box-shadow:3px 3px 0 var(--ink)}
+  .game-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .theme-line{font-family:'Fredoka';font-weight:700;font-size:20px}
+  .moves{display:flex;gap:6px;flex-wrap:wrap}
+  .move-chip{font-family:'Fredoka';font-weight:600;font-size:12px;padding:5px 10px;border:var(--border);border-radius:999px;background:var(--paper);color:var(--muted)}
+  .move-chip.on{background:var(--ink);color:var(--paper)}
 
-  .words{margin-top:22px}
-  .words h3{font-size:20px;margin-bottom:10px}
-  .word-grid{display:flex;flex-wrap:wrap;gap:10px}
-  .word{font-family:'Fredoka';font-weight:600;font-size:18px;padding:8px 14px;border:var(--border);border-radius:12px;background:var(--paper);box-shadow:3px 3px 0 var(--ink)}
-  .word.noun{background:var(--mint)}
-  .word.verb{background:var(--sky)}
+  .stage{position:relative;height:430px;border:var(--border);border-radius:20px;overflow:hidden;box-shadow:8px 8px 0 var(--ink);background:#eaf6e8;transition:background .4s}
+  .mascot{position:absolute;bottom:132px;left:50%;transform:translateX(-50%);font-size:66px;transition:left .8s cubic-bezier(.6,.1,.3,1);z-index:2;line-height:1;filter:drop-shadow(2px 5px 0 rgba(0,0,0,.12))}
+  .mascot.walking{animation:bob .45s ease-in-out infinite}
+  .mascot.point::after{content:'👇';position:absolute;left:50%;bottom:-46px;transform:translateX(-50%);font-size:30px;animation:bob .5s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-9px)}}
 
-  .move{display:grid;gap:12px;background:var(--paper);border:var(--border);border-radius:var(--r);box-shadow:4px 4px 0 var(--ink);padding:20px 22px;margin-top:16px}
-  .move .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-  .move .n{font-family:'Fredoka';font-weight:700;font-size:20px;width:40px;height:40px;display:grid;place-items:center;border:var(--border);border-radius:12px;background:var(--sun);box-shadow:2px 2px 0 var(--ink)}
-  .move h3{font-size:20px}
-  .move .min{font-family:'Fredoka';font-weight:600;font-size:13px;color:var(--muted);border:var(--border);border-radius:999px;padding:3px 10px;background:var(--cream);margin-left:auto}
-  .move .say{display:grid;gap:6px}
-  .move .say b{font-family:'Fredoka';font-weight:600;font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
-  .move .line{font-family:'Fredoka';font-weight:500;font-size:19px}
-  .move .do{color:var(--muted);font-size:15px}
+  .bubble{position:absolute;top:18px;left:50%;transform:translateX(-50%);background:#fff;border:var(--border);border-radius:16px;padding:12px 18px;font-family:'Fredoka';font-size:23px;font-weight:600;max-width:88%;text-align:center;box-shadow:4px 4px 0 var(--ink);z-index:3;transition:opacity .2s;white-space:pre-line}
+  .bubble.hidden{opacity:0}
 
-  .parent-note{display:grid;gap:8px;background:var(--paper);border:var(--border);border-radius:var(--r);box-shadow:4px 4px 0 var(--ink);padding:20px 22px;margin-top:16px}
-  .parent-note b{font-family:'Fredoka';font-weight:600}
-  .checks{display:grid;gap:8px;margin-top:14px;padding-left:22px}
-  .checks li{font-size:15px}
+  .objects{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:center;align-items:flex-end;gap:12px;flex-wrap:wrap;padding:14px}
+  .obj{position:relative;width:88px;height:88px;display:grid;place-items:center;font-size:44px;background:var(--paper);border:var(--border);border-radius:16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .15s,outline .15s}
+  .obj .lbl{position:absolute;bottom:-24px;left:50%;transform:translateX(-50%);font-family:'Fredoka';font-weight:600;font-size:15px;background:var(--paper);border:var(--border);border-radius:8px;padding:1px 8px;white-space:nowrap}
+  .obj.hot{transform:scale(1.14) rotate(-2deg);outline:4px solid var(--sun)}
+  .obj.tapped{animation:pop .3s}
+  @keyframes pop{0%{transform:scale(1)}50%{transform:scale(.9)}100%{transform:scale(1)}}
 
-  .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+  .choices{position:absolute;bottom:14px;left:0;right:0;display:flex;justify-content:center;gap:12px;flex-wrap:wrap;z-index:5}
+  .choice{font-family:'Fredoka';font-weight:600;font-size:17px;padding:12px 18px;border:var(--border);border-radius:14px;background:var(--paper);box-shadow:3px 3px 0 var(--ink);cursor:pointer;transition:transform .12s}
+  .choice:hover{transform:translate(-1px,-1px)}
+  .choice.good{background:var(--mint)}
+  .choice.bad{background:var(--coral)}
 
-  footer{padding:28px 0 48px;color:var(--muted);font-size:13px;text-align:center}
-  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+  .hint-bar{text-align:center;margin-top:14px;font-family:'Fredoka';font-weight:600;font-size:16px;color:var(--muted);min-height:24px}
+  .controls{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:16px}
+
+  .confetti{position:absolute;bottom:22%;font-size:30px;animation:rise 1.3s ease-out forwards;z-index:20;pointer-events:none}
+  @keyframes rise{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-190px) scale(1.5);opacity:0}}
+
+  .done-card{background:var(--paper);border:var(--border);border-radius:20px;box-shadow:8px 8px 0 var(--ink);padding:28px;margin-top:18px}
+  .done-card h2{font-size:26px;margin-bottom:8px}
+  .done-card .checks{display:grid;gap:8px;margin-top:14px;padding-left:22px}
+  .done-card li{font-size:15px}
+
+  footer{padding:24px 0 44px;color:var(--muted);font-size:13px;text-align:center}
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.mascot{transition:none;animation:none!important}.mascot.walking{animation:none!important}}
 </style>
 </head>
 <body>
@@ -102,11 +107,11 @@
 </header>
 
 <main>
-  <!-- ============ ONBOARDING ============ -->
+  <!-- ONBOARDING -->
   <section id="onboarding" class="wrap">
-    <span class="kicker">Tu lección gratis</span>
-    <h1>Una lección de 20 minutos para tu hijo</h1>
-    <p class="sub">Cuatro datos y la IA crea una lección protagonizada por él — sobre lo que ya ama.</p>
+    <span class="kicker">Tu lección interactiva</span>
+    <h1>Una aventura de 20 minutos para tu hijo</h1>
+    <p class="sub">Cuatro datos y creamos un juego protagonizado por él — sobre lo que ya ama.</p>
 
     <form class="panel" id="onb-form">
       <div class="field">
@@ -116,7 +121,6 @@
           <option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option>
         </select>
       </div>
-
       <div class="field">
         <label for="level">Su nivel de inglés</label>
         <select id="level" required>
@@ -124,9 +128,7 @@
           <option value="knows some">Sabe algo</option>
           <option value="confident">Con confianza</option>
         </select>
-        <span class="hint">Solo cambia la longitud de las frases, no las palabras.</span>
       </div>
-
       <div class="field">
         <label for="interest">¿Qué le apasiona?</label>
         <select id="interest" required>
@@ -140,7 +142,6 @@
           <option value="minecraft">⛏️ Minecraft</option>
         </select>
       </div>
-
       <div class="field">
         <label for="goal">¿Qué quieres que consiga?</label>
         <select id="goal" required>
@@ -149,161 +150,242 @@
           <option value="both">Ambos</option>
         </select>
       </div>
-
-      <div style="margin-top:8px">
-        <button class="btn coral" type="submit">Crear la lección →</button>
-      </div>
+      <button class="btn coral" type="submit" style="margin-top:4px">Crear la aventura →</button>
     </form>
   </section>
 
-  <!-- ============ LESSON ============ -->
-  <section id="lesson" class="wrap" hidden>
-    <div id="lesson-out"></div>
-    <div class="actions">
-      <button class="btn ghost" id="again">↺ Nueva lección</button>
-      <a class="btn" href="/kids.html#lista">Quiero más →</a>
+  <!-- GAME -->
+  <section id="game" class="wrap" hidden>
+    <div class="game-top">
+      <div class="theme-line" id="theme-line"></div>
+      <div class="moves" id="moves">
+        <span class="move-chip" data-m="0">1 Calentamiento</span>
+        <span class="move-chip" data-m="1">2 Descubrir</span>
+        <span class="move-chip" data-m="2">3 Jugar</span>
+        <span class="move-chip" data-m="3">4 Hablar</span>
+      </div>
     </div>
+
+    <div class="stage" id="stage">
+      <div class="bubble" id="bubble">¡Hola!</div>
+      <div class="mascot" id="mascot">🦕</div>
+      <div class="objects" id="objects"></div>
+      <div class="choices" id="choices"></div>
+    </div>
+
+    <div class="hint-bar" id="hint"></div>
+    <div class="controls" id="controls"></div>
+    <div id="done"></div>
   </section>
 </main>
 
-<footer>
-  <div class="wrap">Make it happen · kids — lección de prueba generada en tu navegador.</div>
-</footer>
+<footer><div class="wrap">Make it happen · kids — lección interactiva de prueba (el audio lo dice tu navegador).</div></footer>
 
 <script>
-  // ---------- word bank (interest → nouns, verbs, theme) ----------
+  // ================= interest bank =================
   const BANK = {
-    dinosaurios: { nouns:['dino','egg','rock','tree','tail'], verbs:['eating','walking','roaring','jumping','hiding'], theme:'The Dino Egg Hunt', hero:'A baby dinosaur lost its egg. You are the explorer who finds it!', adj:'green', emoji:'🦕' },
-    futbol:      { nouns:['ball','goal','team','boots','pitch'], verbs:['kicking','running','scoring','passing','jumping'], theme:'The Big Match', hero:'It is the final match. You are the striker who scores the winning goal!', adj:'fast', emoji:'⚽' },
-    princesas:   { nouns:['crown','castle','dress','star','garden'], verbs:['singing','dancing','smiling','flying','spinning'], theme:'The Lost Crown', hero:'A princess lost her crown. You are the one who finds it!', adj:'sparkly', emoji:'👑' },
-    coches:      { nouns:['car','wheel','road','garage','engine'], verbs:['driving','stopping','racing','turning','beeping'], theme:'The Big Race', hero:'The big race is today. You are the driver in the red car!', adj:'red', emoji:'🏎️' },
-    animales:    { nouns:['cat','dog','bird','fish','rabbit'], verbs:['jumping','flying','swimming','running','sleeping'], theme:'The Animal Picnic', hero:'The animals are having a picnic. You are the zookeeper who brings the food!', adj:'happy', emoji:'🐘' },
-    espacio:     { nouns:['rocket','moon','star','planet','flag'], verbs:['flying','landing','jumping','counting','floating'], theme:'The Moon Mission', hero:'Your rocket is ready. You are the astronaut who lands on the moon!', adj:'blue', emoji:'🚀' },
-    minecraft:   { nouns:['block','sword','chest','creeper','pickaxe'], verbs:['mining','building','running','hiding','jumping'], theme:'The Hidden Diamond', hero:'There is a diamond under the blocks. You are the miner who finds it!', adj:'shiny', emoji:'⛏️' },
+    dinosaurios:{ mascot:'🦕', name:'Dino', theme:'The Dino Egg Hunt', hero:'A baby dinosaur lost its egg. You are the explorer who finds it!', adj:'green', bg:'#eaf6e8',
+      objects:[['dino','🦖'],['egg','🥚'],['rock','🪨'],['tree','🌳'],['tail','🐊']],
+      actions:[['eating','🍴'],['walking','🚶'],['roaring','🦁'],['jumping','🤸'],['hiding','🙈']] },
+    futbol:{ mascot:'⚽', name:'Balón', theme:'The Big Match', hero:'The final match. You are the striker who scores the winning goal!', adj:'fast', bg:'#e8f3ec',
+      objects:[['ball','⚽'],['goal','🥅'],['team','👕'],['boots','👟'],['pitch','🌱']],
+      actions:[['kicking','🦵'],['running','🏃'],['scoring','🎯'],['passing','👐'],['jumping','🤸']] },
+    princesas:{ mascot:'👑', name:'Reina', theme:'The Lost Crown', hero:'A princess lost her crown. You are the one who finds it!', adj:'sparkly', bg:'#fdeef4',
+      objects:[['crown','👑'],['castle','🏰'],['dress','👗'],['star','⭐'],['garden','🌷']],
+      actions:[['singing','🎵'],['dancing','💃'],['smiling','😊'],['flying','🦋'],['spinning','🌀']] },
+    coches:{ mascot:'🏎️', name:'Turbo', theme:'The Big Race', hero:'The race is today. You are the driver in the red car!', adj:'red', bg:'#fdeeec',
+      objects:[['car','🚗'],['wheel','🛞'],['road','🛣️'],['garage','🏠'],['engine','🔧']],
+      actions:[['driving','🚗'],['stopping','🛑'],['racing','🏁'],['turning','↩️'],['beeping','📢']] },
+    animales:{ mascot:'🐘', name:'Ellie', theme:'The Animal Picnic', hero:'The animals are having a picnic. You are the zookeeper who brings the food!', adj:'happy', bg:'#f4f0e6',
+      objects:[['cat','🐱'],['dog','🐶'],['bird','🐦'],['fish','🐟'],['rabbit','🐰']],
+      actions:[['jumping','🐇'],['flying','🕊️'],['swimming','🏊'],['running','🏃'],['sleeping','😴']] },
+    espacio:{ mascot:'🚀', name:'Rocket', theme:'The Moon Mission', hero:'Your rocket is ready. You are the astronaut who lands on the moon!', adj:'blue', bg:'#e8eef7',
+      objects:[['rocket','🚀'],['moon','🌙'],['star','⭐'],['planet','🪐'],['flag','🚩']],
+      actions:[['flying','🛸'],['landing','🛬'],['jumping','🤸'],['counting','🔢'],['floating','🎈']] },
+    minecraft:{ mascot:'⛏️', name:'Miner', theme:'The Hidden Diamond', hero:'A diamond is hidden under the blocks. You are the miner who finds it!', adj:'shiny', bg:'#e6f4ec',
+      objects:[['block','🟩'],['sword','🗡️'],['chest','🧰'],['creeper','🟢'],['pickaxe','⛏️']],
+      actions:[['mining','⛏️'],['building','🧱'],['running','🏃'],['hiding','🙈'],['jumping','🤸']] },
   };
+  const LEVEL = { beginner:{ withAdj:false, withQ:false }, 'knows some':{ withAdj:true, withQ:false }, confident:{ withAdj:true, withQ:true } };
 
-  const LEVEL = {
-    beginner:    { label:'Principiante', withAdj:false, withQ:false, note:'Usa frases cortas y repite mucho. No importa si se equivoca.' },
-    'knows some':{ label:'Sabe algo',     withAdj:true,  withQ:false, note:'Añade un adjetivo a las frases para estirarlas un poco.' },
-    confident:   { label:'Con confianza', withAdj:true,  withQ:true,  note:'Termina con una pregunta para que responda con una frase completa.' },
-  };
+  // ================= dom =================
+  const $ = (id) => document.getElementById(id);
+  const stage = $('stage'), mascot = $('mascot'), bubble = $('bubble'), objectsEl = $('objects'), choicesEl = $('choices'), hint = $('hint'), controls = $('controls');
 
-  const GOAL = {
-    vocabulary: { label:'Vocabulario', focus:'descubrir' },
-    speaking:   { label:'Hablar', focus:'hablar' },
-    both:       { label:'Ambos', focus:'ambos' },
-  };
+  let G = null, busy = false;
 
-  function band(age){
-    if (age <= 7) return { n:3, v:3, label:'6–7 años' };
-    if (age <= 9) return { n:4, v:4, label:'8–9 años' };
-    return { n:5, v:5, label:'10–11 años' };
+  function say(text){
+    try { const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.85; u.pitch = 1.1; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e){}
+  }
+  function speak(text){ bubble.textContent = text; bubble.classList.remove('hidden'); say(text); }
+  function speakSilent(text){ bubble.textContent = text; bubble.classList.remove('hidden'); }
+  function hideBubble(){ bubble.classList.add('hidden'); }
+  function setHint(t){ hint.textContent = t; }
+  function setMove(m){ document.querySelectorAll('.move-chip').forEach(c => c.classList.toggle('on', +c.dataset.m === m)); }
+
+  function centerOf(el){
+    const s = stage.getBoundingClientRect(), e = el.getBoundingClientRect();
+    return e.left - s.left + e.width/2;
+  }
+  function moveTo(el){
+    mascot.classList.add('walking');
+    mascot.style.left = centerOf(el) + 'px';
+    setTimeout(() => mascot.classList.remove('walking'), 850);
+  }
+  function pointOn(){ mascot.classList.add('point'); }
+  function pointOff(){ mascot.classList.remove('point'); }
+
+  function celebrate(){
+    const em = ['🎉','⭐','✨','🎊','💫','🥳'];
+    for (let i=0;i<14;i++){
+      const s = document.createElement('span'); s.className='confetti';
+      s.textContent = em[Math.floor(Math.random()*em.length)];
+      s.style.left = (10 + Math.random()*80) + '%';
+      s.style.animationDelay = (Math.random()*0.4) + 's';
+      stage.appendChild(s); setTimeout(()=>s.remove(), 1500);
+    }
   }
 
-  function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+  function band(age){ if (age<=7) return {n:3,v:3}; if (age<=9) return {n:4,v:4}; return {n:5,v:5}; }
+  function cap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
 
-  function generate(age, level, interest, goal){
+  function phrase(verb){
+    const lv = LEVEL[G.level], b = G.bank;
+    let s = 'The ' + (lv.withAdj ? b.adj+' ' : '') + G.subject + ' is ' + verb + '.';
+    if (lv.withQ) s += ' What is it doing?';
+    return s;
+  }
+
+  // ================= stages =================
+  function stageWarmup(){
+    setMove(0); setHint(''); hideBubble();
+    objectsEl.innerHTML = ''; choicesEl.innerHTML = '';
+    const b = G.bank;
+    mascot.style.left = '50%';
+    setTimeout(()=>{ speak("Hello! I'm " + b.name + '!'); }, 300);
+    setTimeout(()=>{ speak(b.hero); }, 2400);
+    setTimeout(()=>{ controls.innerHTML = '<button class="btn" id="go">¡Empezar! →</button>'; $('go').onclick = stageDiscover; setHint('Tu hijo ya es el protagonista. Dale a empezar.'); }, 4200);
+  }
+
+  function stageDiscover(){
+    setMove(1); setHint(''); controls.innerHTML='';
+    objectsEl.innerHTML = G.nouns.map(([w,e]) => `<div class="obj" data-w="${w}"><span>${e}</span><span class="lbl">${w}</span></div>`).join('');
+    const els = [...objectsEl.children];
+    let i = 0;
+    function tour(){
+      if (i >= els.length){
+        pointOff(); speakSilent('¡Toca cada objeto para oírlo!');
+        setHint('Toca cada objeto para oír su palabra 👆');
+        els.forEach(el => el.onclick = ()=>{ const w = el.dataset.w; moveTo(el); pointOn(); el.classList.add('tapped'); setTimeout(()=>el.classList.remove('tapped'),300); say(w); });
+        controls.innerHTML = '<button class="btn" id="go2">Seguir →</button>';
+        $('go2').onclick = stagePlay;
+        return;
+      }
+      const el = els[i];
+      moveTo(el); pointOn(); el.classList.add('hot');
+      speak(el.dataset.w);
+      i++;
+      setTimeout(()=>{ el.classList.remove('hot'); tour(); }, 1500);
+    }
+    tour();
+  }
+
+  function stagePlay(){
+    setMove(2); setHint(''); controls.innerHTML=''; pointOff(); hideBubble();
+    objectsEl.innerHTML = '';
+    choicesEl.innerHTML = G.verbs.map(([v,e]) => `<div class="choice" data-v="${v}">${e} ${v}</div>`).join('');
+    const els = [...choicesEl.children];
+    let i = 0;
+    function round(){
+      if (i >= G.verbs.length){ choicesEl.innerHTML=''; stageSpeak(); return; }
+      const [v,e] = G.verbs[i];
+      speak('Simon says… ' + cap(G.subject) + ' is ' + v + '!');
+      setHint('Simon Says: toca la acción correcta 🎮');
+      els.forEach(el => {
+        el.classList.remove('good','bad');
+        el.onclick = ()=>{
+          if (busy) return; busy = true;
+          if (el.dataset.v === v){
+            el.classList.add('good'); celebrate();
+            speak('Yes! ' + phrase(v));
+            setTimeout(()=>{ busy=false; i++; round(); }, 1400);
+          } else {
+            el.classList.add('bad');
+            setTimeout(()=>{ el.classList.remove('bad'); busy=false; }, 400);
+          }
+        };
+      });
+    }
+    round();
+  }
+
+  function stageSpeak(){
+    setMove(3); setHint(''); controls.innerHTML='';
+    objectsEl.innerHTML = `<div class="obj" style="cursor:default"><span>❓</span><span class="lbl">${G.subject}</span></div>`;
+    const hiddenEl = objectsEl.children[0];
+    moveTo(hiddenEl); pointOn();
+    speak('What is the ' + G.subject + ' doing?');
+    choicesEl.innerHTML = G.verbs.slice(0,3).map(([v,e]) => `<div class="choice" data-v="${v}">${e} ${v}</div>`).join('');
+    const els = [...choicesEl.children];
+    setHint('Responde tocando la acción correcta 🗣️');
+    els.forEach(el => el.onclick = ()=>{
+      if (busy) return; busy = true;
+      if (el.dataset.v === G.verbs[0][0]){
+        el.classList.add('good'); pointOff(); celebrate();
+        speak(phrase(G.verbs[0][0]) + ' 🎉');
+        setTimeout(()=>{ busy=false; stageDone(); }, 1400);
+      } else {
+        el.classList.add('bad');
+        setTimeout(()=>{ el.classList.remove('bad'); busy=false; }, 400);
+      }
+    });
+  }
+
+  function stageDone(){
+    setHint(''); controls.innerHTML=''; choicesEl.innerHTML=''; objectsEl.innerHTML=''; pointOff();
+    mascot.style.left='50%';
+    celebrate();
+    speakSilent('🎉 ¡Lo conseguiste!');
+    $('done').innerHTML = `
+      <div class="done-card">
+        <h2>🎉 ¡Aventura completa!</h2>
+        <p style="color:var(--muted)">${G.nouns.length} palabras + ${G.verbs.length} acciones sobre ${cap(G.subject)}. Tu hijo ya puede decir frases como:</p>
+        <p style="font-family:Fredoka;font-weight:700;font-size:20px;margin-top:10px">“${phrase(G.verbs[0][0])}”</p>
+        <p style="margin-top:18px"><b>Nota para ti 👋</b></p>
+        <p style="color:var(--muted)">Repite la aventura mañana. Al final, esconde un dibujo y pregunta “What is the ${G.subject} doing?” — debe responder solo. No importa si se equivoca.</p>
+        <ul class="checks">
+          <li>¿Tocó los objetos y repitió las palabras?</li>
+          <li>¿Acertó en Simon Says?</li>
+          <li>¿Dijo la frase final solo?</li>
+        </ul>
+      </div>`;
+    controls.innerHTML = '<button class="btn ghost" id="again2">↺ Nueva aventura</button> <a class="btn" href="/kids.html#lista">Quiero más →</a>';
+    $('again2').onclick = ()=>{ location.reload(); };
+  }
+
+  // ================= start =================
+  $('onb-form').addEventListener('submit', function(e){
+    e.preventDefault();
+    const age = Number($('age').value);
+    const level = $('level').value;
+    const interest = $('interest').value;
+    const goal = $('goal').value;
     const b = BANK[interest];
     const bd = band(age);
-    const lv = LEVEL[level];
-    const nouns = b.nouns.slice(0, bd.n);
-    const verbs = b.verbs.slice(0, bd.v);
-    const n1 = nouns[0]; // the hero subject
-
-    const phrase = (verb) => {
-      let s = 'The ' + (lv.withAdj ? b.adj + ' ' : '') + n1 + ' is ' + verb + '.';
-      if (lv.withQ) s += ' What is it doing?';
-      return s;
+    G = {
+      bank: b,
+      nouns: b.objects.slice(0, bd.n),
+      verbs: b.actions.slice(0, bd.v),
+      subject: b.objects[0][0],
+      level, goal,
     };
-
-    return {
-      theme: b.theme,
-      hero: b.hero,
-      emoji: b.emoji,
-      words: nouns.concat(verbs),
-      nounCount: nouns.length,
-      verbCount: verbs.length,
-      moves: [
-        { name:'Calentamiento', min:5, say:['Hello, explorer!','Point to the ' + n1 + '.','Point to the egg.'], do:'Señala cada dibujo cuando la oyes.' },
-        { name:'Descubrir', min:5, say:nouns.map(cap), do:'Repite cada palabra después de oírla.' },
-        { name:'Jugar', min:5, game:'Simon Says', say:verbs.map(v => 'The ' + n1 + ' is ' + v + '!'), do:'Solo actúa cuando es una acción de ' + n1 + '.' },
-        { name:'Hablar', min:5, say:['What is the ' + n1 + ' doing?'], do:'Esconde el dibujo y responde solo: “' + phrase(verbs[0]) + '”' },
-      ],
-      parentNote: 'Lee cada palabra en voz alta y deja que tu hijo repita. Al final, esconde la imagen y pregunta “What is the ' + n1 + ' doing?” — debe responder solo. ' + lv.note,
-      checks: [
-        '¿Repitió las palabras nuevas?',
-        '¿Hizo las acciones de Simon Says?',
-        '¿Dijo al menos una frase solo?',
-      ],
-      tags: [bd.label, lv.label, GOAL[goal].label],
-    };
-  }
-
-  function render(lesson){
-    const moves = lesson.moves.map((m, i) => `
-      <div class="move">
-        <div class="top">
-          <span class="n">${i+1}</span>
-          <h3>${m.name}</h3>
-          <span class="min">${m.min} min</span>
-        </div>
-        <div class="say">
-          <b>${m.game ? 'Simon Says' : 'Tú dices'}</b>
-          ${m.say.map(s => `<div class="line">${s}</div>`).join('')}
-        </div>
-        <div class="do">${m.game ? '' : 'Tu hijo: '}${m.do}</div>
-      </div>`).join('');
-
-    return `
-      <div class="lesson-head">
-        <span class="kicker" style="margin-bottom:0;background:var(--paper)">${lesson.emoji} ${lesson.theme}</span>
-        <div class="theme">${lesson.emoji} ${lesson.theme}</div>
-        <div class="hero">${lesson.hero}</div>
-        <div class="chips">${lesson.tags.map(t => `<span class="chip">${t}</span>`).join('')}</div>
-      </div>
-
-      <div class="words">
-        <h3>Palabras de hoy (${lesson.nounCount} cosas + ${lesson.verbCount} acciones)</h3>
-        <div class="word-grid">
-          ${lesson.words.map((w, i) => `<span class="word ${i < lesson.nounCount ? 'noun' : 'verb'}">${w}</span>`).join('')}
-        </div>
-      </div>
-
-      ${moves}
-
-      <div class="parent-note">
-        <b>Nota para ti 👋</b>
-        <p>${lesson.parentNote}</p>
-      </div>
-
-      <div class="parent-note">
-        <b>Al terminar, comprueba</b>
-        <ul class="checks">${lesson.checks.map(c => `<li>${c}</li>`).join('')}</ul>
-      </div>`;
-  }
-
-  const form = document.getElementById('onb-form');
-  const onb = document.getElementById('onboarding');
-  const lessonSec = document.getElementById('lesson');
-  const out = document.getElementById('lesson-out');
-
-  form.addEventListener('submit', function(e){
-    e.preventDefault();
-    const age = Number(document.getElementById('age').value);
-    const level = document.getElementById('level').value;
-    const interest = document.getElementById('interest').value;
-    const goal = document.getElementById('goal').value;
-    const lesson = generate(age, level, interest, goal);
-    out.innerHTML = render(lesson);
-    onb.hidden = true;
-    lessonSec.hidden = false;
+    mascot.textContent = b.mascot;
+    stage.style.background = b.bg;
+    $('theme-line').textContent = b.mascot + ' ' + b.theme;
+    $('onboarding').hidden = true;
+    $('game').hidden = false;
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
-
-  document.getElementById('again').addEventListener('click', function(){
-    lessonSec.hidden = true;
-    onb.hidden = false;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    stageWarmup();
   });
 </script>
 </body>
