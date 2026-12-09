@@ -2,7 +2,7 @@
 // GET /api/tts?text=...&voice=...  →  audio/mpeg
 // Requires ELEVENLABS_API_KEY in Vercel → Settings → Environment Variables.
 
-const DEFAULT_VOICE = '21m00Tcm4TlvDq8ikWAM' // Rachel — warm, friendly
+const DEFAULT_VOICE = 'TxGEqnHWrfWFTfGW9XjX' // Josh — deep, warm
 const MODEL = 'eleven_turbo_v2_5' // fast + cheap (0.5 credit/char via API)
 
 export default async function handler(req, res) {
