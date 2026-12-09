@@ -219,7 +219,7 @@
     // ElevenLabs stock voice via our serverless proxy; fall back to browser TTS.
     const clean = text.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}\u{FE0F}\u{200D}]/gu, '').trim();
     if (!clean) return;
-    voiceAudio.src = '/api/tts?text=' + encodeURIComponent(clean);
+    voiceAudio.src = '/api/tts?text=' + encodeURIComponent(clean) + '&v=2';
     voiceAudio.play().catch(() => {
       try { const u = new SpeechSynthesisUtterance(clean); u.lang = 'en-US'; u.rate = 0.85; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e){}
     });

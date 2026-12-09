@@ -36,6 +36,6 @@ export default async function handler(req, res) {
 
   const audio = Buffer.from(await upstream.arrayBuffer())
   res.setHeader('Content-Type', 'audio/mpeg')
-  res.setHeader('Cache-Control', 'public, max-age=86400')
+  res.setHeader('Cache-Control', 'public, max-age=300')
   return res.status(200).send(audio)
 }
