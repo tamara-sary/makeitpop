@@ -91,6 +91,7 @@
   footer{padding:24px 0 44px;color:var(--muted);font-size:13px;text-align:center}
   @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.mascot{transition:none;animation:none!important}.mascot.walking{animation:none!important}}
 </style>
+<link rel="stylesheet" href="/kids-dino.css">
 </head>
 <body>
 
@@ -167,6 +168,9 @@
     </div>
 
     <div class="stage" id="stage">
+      <div class="scene" id="scene" hidden></div>
+      <button type="button" class="sfx-toggle" hidden aria-pressed="false"></button>
+      <div class="hud" id="hud" hidden></div>
       <div class="bubble" id="bubble">¡Hola!</div>
       <div class="mascot" id="mascot">🦕</div>
       <div class="objects" id="objects"></div>
@@ -181,6 +185,7 @@
 
 <footer><div class="wrap">Make it happen · kids — lección interactiva de prueba (voz ElevenLabs).</div></footer>
 
+<script src="/kids-dino.js"></script>
 <script>
   // ================= interest bank =================
   const BANK = {
@@ -214,12 +219,15 @@
 
   let G = null, busy = false;
 
+  // Dev only: /api/tts is a Vercel function, so on localhost it does not exist. Use the live one (Josh).
+  // On makeitpop.work TTS_BASE is '' so the request URL is exactly what it was.
+  const TTS_BASE = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'https://makeitpop.work' : '';
   const voiceAudio = new Audio();
   function say(text){
     // ElevenLabs stock voice via our serverless proxy; fall back to browser TTS.
     const clean = text.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}\u{FE0F}\u{200D}]/gu, '').trim();
     if (!clean) return;
-    voiceAudio.src = '/api/tts?text=' + encodeURIComponent(clean) + '&v=2';
+    voiceAudio.src = TTS_BASE + '/api/tts?text=' + encodeURIComponent(clean) + '&v=2';
     voiceAudio.play().catch(() => {
       try { const u = new SpeechSynthesisUtterance(clean); u.lang = 'en-US'; u.rate = 0.85; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch(e){}
     });
@@ -235,8 +243,15 @@
     return e.left - s.left + e.width/2;
   }
   function moveTo(el){
+    if (G && G.dino && window.DinoGame && DinoGame.active) { return DinoGame.walkTo(centerOf(el)); }
     mascot.classList.add('walking');
-    mascot.style.left = centerOf(el) + 'px';
+    // clamp so the wider dino image never clips the stage edges
+    const mw = mascot.querySelector('img') ? mascot.querySelector('img').offsetWidth : 66;
+    const half = mw / 2 + 8;
+    const sw = stage.clientWidth;
+    let x = centerOf(el);
+    x = Math.max(half, Math.min(sw - half, x));
+    mascot.style.left = x + 'px';
     setTimeout(() => mascot.classList.remove('walking'), 850);
   }
   function pointOn(){ mascot.classList.add('point'); }
@@ -263,8 +278,40 @@
     return s;
   }
 
+  function choiceHTML(v, e){
+    return G.dino ? `<button type="button" class="choice" data-v="${v}"><span class="ico" aria-hidden="true">${e}</span>${v}</button>`
+                  : `<div class="choice" data-v="${v}">${e} ${v}</div>`;
+  }
+
   // ================= stages =================
+  // Dinosaur world: Dino walks in, says hello, then the child plays with him (every button = a real action)
+  function stageWarmupDino(){
+    const b = G.bank;
+    setMove(0); setHint(''); hideBubble(); controls.innerHTML = '';
+    objectsEl.innerHTML = ''; choicesEl.innerHTML = '';
+    DinoGame.reset(); DinoGame.hud(G.verbs.length);
+    DinoGame.walkInFrom('left');
+    setTimeout(()=>{ DinoGame.wave(); speak("Hello! I'm " + b.name + '!'); }, 1500);
+    setTimeout(()=>{ speak(b.hero); }, 3700);
+    setTimeout(()=>{
+      speakSilent('Press a button!');
+      choicesEl.innerHTML = G.verbs.map(([v,e]) => choiceHTML(v,e)).join('');
+      setHint('Toca los botones y mira qué hace Dino 👇');
+      [...choicesEl.children].forEach(el => el.onclick = ()=>{
+        const v = el.dataset.v;
+        DinoGame.unlock(); say(v); DinoGame.act(v);
+      });
+      addStart();
+    }, 6400);
+    function addStart(){
+      if ($('go')) return;
+      controls.innerHTML = '<button class="btn" id="go">¡Empezar! →</button>';
+      $('go').onclick = stageDiscover;
+    }
+  }
+
   function stageWarmup(){
+    if (G.dino) return stageWarmupDino();
     setMove(0); setHint(''); hideBubble();
     objectsEl.innerHTML = ''; choicesEl.innerHTML = '';
     const b = G.bank;
@@ -275,7 +322,7 @@
   }
 
   function stageDiscover(){
-    setMove(1); setHint(''); controls.innerHTML='';
+    setMove(1); setHint(''); controls.innerHTML=''; choicesEl.innerHTML='';
     objectsEl.innerHTML = G.nouns.map(([w,e]) => `<div class="obj" data-w="${w}"><span>${e}</span><span class="lbl">${w}</span></div>`).join('');
     const els = [...objectsEl.children];
     let i = 0;
@@ -300,9 +347,9 @@
   function stagePlay(){
     setMove(2); setHint(''); controls.innerHTML=''; pointOff(); hideBubble();
     objectsEl.innerHTML = '';
-    choicesEl.innerHTML = G.verbs.map(([v,e]) => `<div class="choice" data-v="${v}">${e} ${v}</div>`).join('');
+    choicesEl.innerHTML = G.verbs.map(([v,e]) => choiceHTML(v,e)).join('');
     const els = [...choicesEl.children];
-    let i = 0;
+    let i = 0, found = 0;
     function round(){
       if (i >= G.verbs.length){ choicesEl.innerHTML=''; stageSpeak(); return; }
       const [v,e] = G.verbs[i];
@@ -310,8 +357,29 @@
       setHint('Simon Says: toca la acción correcta 🎮');
       els.forEach(el => {
         el.classList.remove('good','bad');
-        el.onclick = ()=>{
+        el.onclick = async ()=>{
           if (busy) return; busy = true;
+          if (G.dino){
+            // Dino performs whatever was tapped; only the right one counts.
+            const right = el.dataset.v === v;
+            DinoGame.unlock();
+            el.classList.add(right ? 'good' : 'bad');
+            choicesEl.classList.add('locked');
+            await DinoGame.act(el.dataset.v);
+            choicesEl.classList.remove('locked');
+            if (right){
+              celebrate(); DinoGame.chime(0); DinoGame.hudFill(++found, G.verbs.length);
+              speak('Yes! ' + phrase(v));
+              setTimeout(()=>{ busy=false; i++; round(); }, 1500);
+            } else {
+              el.classList.remove('bad');
+              speakSilent('Oops! Try again!');
+              await DinoGame.shake();
+              speakSilent('Simon says… ' + cap(G.subject) + ' is ' + v + '!');
+              busy = false;
+            }
+            return;
+          }
           if (el.dataset.v === v){
             el.classList.add('good'); celebrate();
             speak('Yes! ' + phrase(v));
@@ -332,11 +400,31 @@
     const hiddenEl = objectsEl.children[0];
     moveTo(hiddenEl); pointOn();
     speak('What is the ' + G.subject + ' doing?');
-    choicesEl.innerHTML = G.verbs.slice(0,3).map(([v,e]) => `<div class="choice" data-v="${v}">${e} ${v}</div>`).join('');
+    choicesEl.innerHTML = G.verbs.slice(0,3).map(([v,e]) => choiceHTML(v,e)).join('');
     const els = [...choicesEl.children];
     setHint('Responde tocando la acción correcta 🗣️');
-    els.forEach(el => el.onclick = ()=>{
+    els.forEach(el => el.onclick = async ()=>{
       if (busy) return; busy = true;
+      if (G.dino){
+        const right = el.dataset.v === G.verbs[0][0];
+        DinoGame.unlock();
+        el.classList.add(right ? 'good' : 'bad');
+        choicesEl.classList.add('locked');
+        await DinoGame.act(el.dataset.v);
+        choicesEl.classList.remove('locked');
+        if (right){
+          pointOff(); celebrate(); DinoGame.hudFill(G.verbs.length, G.verbs.length);
+          speak(phrase(G.verbs[0][0]) + ' 🎉');
+          setTimeout(()=>{ busy=false; stageDone(); }, 1500);
+        } else {
+          el.classList.remove('bad');
+          speakSilent('Oops! Try again!');
+          await DinoGame.shake();
+          speakSilent('What is the ' + G.subject + ' doing?');
+          busy = false;
+        }
+        return;
+      }
       if (el.dataset.v === G.verbs[0][0]){
         el.classList.add('good'); pointOff(); celebrate();
         speak(phrase(G.verbs[0][0]) + ' 🎉');
@@ -350,7 +438,8 @@
 
   function stageDone(){
     setHint(''); controls.innerHTML=''; choicesEl.innerHTML=''; objectsEl.innerHTML=''; pointOff();
-    mascot.style.left='50%';
+    if (G.dino){ DinoGame.center(); DinoGame.hudFill(G.verbs.length, G.verbs.length); setTimeout(()=>DinoGame.happy(), 500); }
+    else mascot.style.left='50%';
     celebrate();
     speakSilent('🎉 ¡Lo conseguiste!');
     $('done').innerHTML = `
@@ -386,9 +475,18 @@
       subject: b.objects[0][0],
       level, goal,
     };
-    mascot.textContent = b.mascot;
-    stage.style.background = b.bg;
-    $('theme-line').textContent = b.mascot + ' ' + b.theme;
+    G.dino = (interest === 'dinosaurios') && !!window.DinoGame;
+    if (G.dino) {
+      DinoGame.mount(stage, mascot);   // vector Dino + nature scene
+    } else {
+      mascot.textContent = b.mascot;
+      stage.style.background = b.bg;
+    }
+    if (b.mascot === '🦕') {
+      $('theme-line').innerHTML = '<img src="/dino-icon.png" alt="" style="width:22px;height:auto;vertical-align:-4px;display:inline-block;margin-right:2px"> ' + b.theme;
+    } else {
+      $('theme-line').textContent = b.mascot + ' ' + b.theme;
+    }
     $('onboarding').hidden = true;
     $('game').hidden = false;
     window.scrollTo({ top: 0, behavior: 'smooth' });

@@ -1,0 +1,175 @@
+/* Make It Happen · Kids — Dino game layer (scene, rig animations, FX, HUD).
+   Loaded by kids-demo.html. Only active when the dinosaur world is chosen (.stage.has-scene). */
+
+/* ---------- stage + scene ---------- */
+.stage.has-scene{height:460px;background:#a9d8ff}
+.scene{position:absolute;inset:0;overflow:hidden;z-index:0;background:linear-gradient(#a9d8ff 0%,#d3eeff 42%,#fff3cf 70%)}
+.scene[hidden]{display:none}
+.sl{position:absolute;left:-6%;width:112%;height:100%;bottom:0;pointer-events:none;
+  transition:transform .9s cubic-bezier(.4,.1,.3,1);
+  transform:translateX(calc(var(--px,0) * var(--d,0) * -22px))}
+.sun-rays{transform-origin:0 0;animation:dn-spin 46s linear infinite}
+.cloud{animation:dn-drift 38s ease-in-out infinite alternate}
+.cloud.c2{animation-duration:52s;animation-delay:-14s}
+.cloud.c3{animation-duration:44s;animation-delay:-28s}
+.bird{animation:dn-fly 15s linear infinite}
+@keyframes dn-spin{to{transform:rotate(360deg)}}
+@keyframes dn-drift{from{transform:translateX(-26px)}to{transform:translateX(46px)}}
+@keyframes dn-fly{0%{transform:translate(-40px,0)}50%{transform:translate(120px,-14px)}100%{transform:translate(300px,6px)}}
+.stage.shake .scene{animation:dn-quake .55s linear}
+@keyframes dn-quake{0%,100%{transform:translate(0,0)}15%{transform:translate(-5px,3px)}30%{transform:translate(5px,-3px)}45%{transform:translate(-4px,-2px)}60%{transform:translate(4px,3px)}80%{transform:translate(-2px,1px)}}
+
+.has-scene .bubble{z-index:7;top:50px;width:max-content;max-width:90%}
+.has-scene .objects{z-index:5;padding-bottom:44px}
+.has-scene .choices{z-index:6}
+
+/* ---------- mascot + rig ---------- */
+.dino-mascot{bottom:112px;z-index:6;font-size:0;filter:none;transition-property:left;transition-timing-function:cubic-bezier(.45,.05,.4,1);transition-duration:.8s}
+.dino-mascot.walking{animation:none}
+.dino-mascot.point::after{display:none}
+.dino-wrap{position:relative;width:clamp(150px,40vw,210px)}
+.dino-flip{position:relative;transition:transform .12s;transform-origin:50% 100%}
+.dino-wrap[data-face=l] .dino-flip{transform:scaleX(-1)}
+.dino{display:block;width:100%;height:auto;overflow:visible}
+.dino *{transform-box:fill-box}
+
+.d-all{transform-origin:50% 100%}
+.d-body{transform-origin:50% 100%;animation:dn-breathe 3.2s ease-in-out infinite}
+.d-tail{transform-origin:96% 62%;animation:dn-tail 2.6s ease-in-out infinite}
+.d-head{transform-origin:18% 80%;animation:dn-headidle 3.2s ease-in-out infinite}
+.d-jaw{transform-origin:6% 26%}
+.d-arm{transform-origin:6% 45%}
+.d-leg{transform-origin:50% 0}
+.d-lid{transform-origin:50% 0;transform:scaleY(0);animation:dn-blink 4.6s infinite}
+.d-pupil{transition:transform .2s}
+
+@keyframes dn-breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.025)}}
+@keyframes dn-tail{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(4deg)}}
+@keyframes dn-headidle{0%,100%{transform:rotate(0)}50%{transform:rotate(-1.6deg)}}
+@keyframes dn-blink{0%,92%,100%{transform:scaleY(0)}95%,97%{transform:scaleY(1)}}
+
+/* walk */
+.p-walk .d-leg.near{animation:dn-leg .46s ease-in-out infinite}
+.p-walk .d-leg.far{animation:dn-leg .46s ease-in-out -.23s infinite}
+.p-walk .d-all{animation:dn-bob .23s ease-in-out infinite}
+.p-walk .d-tail{animation:dn-tail .46s ease-in-out infinite}
+.p-walk .d-arm{animation:dn-armswing .46s ease-in-out infinite}
+.p-walk .d-head{animation:dn-nod .46s ease-in-out infinite}
+@keyframes dn-leg{0%,100%{transform:rotate(-24deg)}50%{transform:rotate(24deg)}}
+@keyframes dn-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes dn-armswing{0%,100%{transform:rotate(16deg)}50%{transform:rotate(-16deg)}}
+@keyframes dn-nod{0%,100%{transform:rotate(1deg)}50%{transform:rotate(-2deg)}}
+
+/* eat: head dips to the food, jaw chomps 3x */
+.p-eat .d-head{animation:dn-eathead 2.8s ease-in-out both}
+.p-eat .d-jaw{animation:dn-chomp .56s ease-in-out .5s 3 both}
+.p-eat .d-all{animation:dn-lean 2.8s ease-in-out both}
+.p-eat .d-tail{animation:dn-tail .5s ease-in-out infinite}
+.p-eat .d-arm{animation:dn-eatarm 2.8s ease-in-out both}
+@keyframes dn-eathead{0%{transform:rotate(0)}14%,88%{transform:rotate(11deg)}100%{transform:rotate(0)}}
+@keyframes dn-eatarm{0%{transform:rotate(0)}14%,88%{transform:rotate(-30deg)}100%{transform:rotate(0)}}
+@keyframes dn-chomp{0%,100%{transform:rotate(0)}45%{transform:rotate(27deg)}}
+@keyframes dn-lean{0%,100%{transform:scale(1,1)}15%,88%{transform:scale(1.02,.97)}}
+
+/* roar: crouch, head back, jaw wide, body stretched, tail shaking */
+.p-roar .d-all{animation:dn-roarbody 1.75s ease-in-out both}
+.p-roar .d-head{animation:dn-roarhead 1.75s ease-in-out both}
+.p-roar .d-jaw{animation:dn-roarjaw 1.75s ease-in-out both}
+.p-roar .d-arm{animation:dn-armup 1.75s ease-in-out both}
+.p-roar .d-tail{animation:dn-tail .1s linear infinite}
+.p-roar .d-lid{animation:none;transform:scaleY(.6)}
+@keyframes dn-roarbody{0%{transform:scale(1,1)}14%{transform:scale(1.05,.92)}30%,78%{transform:scale(.97,1.07)}100%{transform:scale(1,1)}}
+@keyframes dn-roarhead{0%{transform:rotate(0)}15%{transform:rotate(7deg)}30%,78%{transform:rotate(-22deg)}100%{transform:rotate(0)}}
+@keyframes dn-roarjaw{0%,18%{transform:rotate(0)}32%,78%{transform:rotate(40deg)}100%{transform:rotate(0)}}
+@keyframes dn-armup{0%{transform:rotate(0)}30%,78%{transform:rotate(-62deg)}100%{transform:rotate(0)}}
+
+/* jump: squash -> stretch -> airborne -> land squash */
+.dino-wrap.w-jump{animation:dn-jump 1.25s both}
+.p-jump .d-all{animation:dn-jsquash 1.25s both}
+.p-jump .d-leg.near{animation:dn-jleg 1.25s both}
+.p-jump .d-leg.far{animation:dn-jleg 1.25s both reverse}
+.p-jump .d-arm{animation:dn-armup 1.25s both}
+@keyframes dn-jump{0%,16%{transform:translateY(0);animation-timing-function:cubic-bezier(.2,.7,.3,1)}50%{transform:translateY(-118px);animation-timing-function:cubic-bezier(.7,0,.8,.4)}78%,100%{transform:translateY(0)}}
+@keyframes dn-jsquash{0%{transform:scale(1,1)}14%{transform:scale(1.1,.84)}28%{transform:scale(.92,1.12)}60%{transform:scale(.95,1.08)}78%{transform:scale(1.14,.8)}92%{transform:scale(.98,1.03)}100%{transform:scale(1,1)}}
+@keyframes dn-jleg{0%,18%{transform:rotate(0)}34%,64%{transform:rotate(-34deg)}80%,100%{transform:rotate(0)}}
+
+/* hide: sinks behind a bush that grows in front */
+.p-hide .d-all{animation:dn-hide 2s ease-in-out both}
+.p-hide .d-head{animation:dn-hidehead 2s ease-in-out both}
+@keyframes dn-hide{0%{transform:translateY(0) scale(1,1)}22%,76%{transform:translateY(52px) scale(1,.9)}100%{transform:translateY(0) scale(1,1)}}
+@keyframes dn-hidehead{0%{transform:rotate(0)}22%,76%{transform:rotate(8deg)}100%{transform:rotate(0)}}
+.fx-bush{position:absolute;left:12%;bottom:-8%;width:88%;height:auto;display:none;transform:translateY(120%);pointer-events:none}
+.m-hide .fx-bush{display:block;animation:dn-bush 2s ease-in-out both}
+@keyframes dn-bush{0%{transform:translateY(120%)}20%,78%{transform:translateY(0)}100%{transform:translateY(120%)}}
+
+/* wave / happy / shake */
+.p-wave .d-arm{animation:dn-wavearm .42s ease-in-out 4 both}
+.p-wave .d-head{animation:dn-wavehead 1.9s ease-in-out both}
+.p-wave .d-jaw{transform:rotate(14deg)}
+@keyframes dn-wavearm{0%,100%{transform:rotate(-58deg)}50%{transform:rotate(-86deg)}}
+@keyframes dn-wavehead{0%,100%{transform:rotate(0)}30%,70%{transform:rotate(-5deg)}}
+.p-happy .d-all{animation:dn-hop .55s ease-in-out 2 both}
+.p-happy .d-jaw{transform:rotate(18deg)}
+.p-happy .d-arm{animation:dn-wavearm .3s ease-in-out 4 both}
+.p-happy .d-tail{animation:dn-tail .2s linear infinite}
+@keyframes dn-hop{0%,100%{transform:translateY(0) scale(1.04,.96)}50%{transform:translateY(-26px) scale(.97,1.05)}}
+.p-shake .d-head{animation:dn-shake .8s ease-in-out both}
+@keyframes dn-shake{0%,100%{transform:rotate(0)}15%,55%{transform:rotate(-9deg)}35%,75%{transform:rotate(9deg)}}
+
+/* ---------- FX ---------- */
+.fx-food{position:absolute;left:73%;bottom:34%;width:18%;height:auto;display:none;transform-origin:50% 100%;transform:scale(var(--fs,1));transition:transform .2s ease-out}
+.m-eat .fx-food{display:block}
+.fx-roar{position:absolute;left:78%;top:2%;width:34%;height:auto;pointer-events:none}
+.fx-roar .rw{opacity:0}
+.dino-mascot.m-roar .rw{animation:dn-rwave .85s ease-out both}
+.dino-mascot.m-roar .rw1{animation-delay:.4s}.dino-mascot.m-roar .rw2{animation-delay:.52s}.dino-mascot.m-roar .rw3{animation-delay:.64s}
+@keyframes dn-rwave{0%{opacity:0;transform:translateX(-10px) scale(.7)}30%{opacity:1}100%{opacity:0;transform:translateX(16px) scale(1.12)}}
+.fx-text{position:absolute;top:-4%;font-family:'Fredoka',sans-serif;font-weight:700;font-size:26px;line-height:1;letter-spacing:.02em;background:var(--sun);color:var(--ink);border:3px solid var(--ink);border-radius:14px;padding:4px 12px 3px;box-shadow:3px 3px 0 var(--ink);opacity:0;pointer-events:none;white-space:nowrap;transform:translateX(-50%) rotate(-5deg) scale(.4)}
+.dino-wrap[data-face=r] .fx-text{left:74%}
+.dino-wrap[data-face=l] .fx-text{left:26%}
+.fx-text.on{animation:dn-textpop 1.15s ease-out both}
+@keyframes dn-textpop{0%{opacity:0;transform:translateX(-50%) rotate(-5deg) scale(.4)}14%{opacity:1;transform:translateX(-50%) rotate(-5deg) scale(1.25)}28%{transform:translateX(-50%) rotate(-5deg) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateX(-50%) rotate(-5deg) scale(1) translateY(-14px)}}
+.puff{position:absolute;bottom:3%;width:15px;height:15px;border-radius:50%;background:#fff;border:3px solid var(--ink);pointer-events:none;animation:dn-puff .75s ease-out forwards}
+.puff.crumb{width:9px;height:9px;background:var(--coral,#ff8fa3);border-width:2px;bottom:12%;left:auto!important;right:2%}
+.dino-wrap[data-face=l] .puff.crumb{right:auto;left:2%!important}
+@keyframes dn-puff{0%{opacity:1;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.5)}}
+
+/* ---------- HUD + toggles ---------- */
+.hud{position:absolute;top:8px;right:10px;z-index:8;display:flex;gap:5px;background:var(--paper);border:2px solid var(--ink);border-radius:999px;padding:4px 10px;box-shadow:2px 2px 0 var(--ink)}
+.hud[hidden]{display:none}
+.hud .egg svg{display:block;width:20px;height:25px;overflow:visible}
+.hud .eg{fill:#fff;stroke:var(--ink);stroke-width:3;stroke-dasharray:3.5 3.5;opacity:.55}
+.hud .sp{fill:transparent}
+.hud .got .eg{fill:#fff4d6;stroke-dasharray:none;opacity:1}
+.hud .got .sp{fill:#ff7ac6}
+.hud .egg.pop{animation:dn-eggpop .6s ease-out}
+@keyframes dn-eggpop{0%{transform:scale(.6)}40%{transform:scale(1.5) rotate(-10deg)}70%{transform:scale(.95) rotate(6deg)}100%{transform:scale(1)}}
+.sfx-toggle{position:absolute;top:8px;left:10px;z-index:8;width:36px;height:36px;display:grid;place-items:center;font-size:16px;line-height:1;border-radius:50%;border:2px solid var(--ink);background:var(--paper);box-shadow:2px 2px 0 var(--ink);cursor:pointer;padding:0}
+.sfx-toggle[hidden]{display:none}
+.sfx-toggle:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--ink)}
+
+/* ---------- game-style action buttons (max 2 rows, 3 per row, always below Dino's feet) ---------- */
+.has-scene .choices{z-index:6;bottom:10px;gap:8px;padding:0 8px}
+.has-scene .choice{color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:0 0 calc((100% - 16px) / 3);min-width:0;min-height:44px;padding:5px 6px;font-size:15px;border-radius:14px;box-shadow:3px 3px 0 var(--ink);animation:dn-btnpop .38s cubic-bezier(.3,1.5,.5,1) both}
+.has-scene .choice:nth-child(2){animation-delay:.06s}.has-scene .choice:nth-child(3){animation-delay:.12s}.has-scene .choice:nth-child(4){animation-delay:.18s}.has-scene .choice:nth-child(5){animation-delay:.24s}
+.has-scene .choice .ico{font-size:20px;line-height:1}
+.has-scene .choice:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.has-scene .choice.good{background:var(--mint)}
+.has-scene .choice.bad{animation:dn-bad .4s}
+@keyframes dn-btnpop{0%{opacity:0;transform:translateY(16px) scale(.8)}100%{opacity:1;transform:none}}
+@keyframes dn-bad{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.has-scene .choices.locked .choice{pointer-events:none;opacity:.85}
+@media(min-width:560px){.has-scene .choice{font-size:17px;flex-basis:auto;min-width:128px;padding:6px 14px}.has-scene .choice .ico{font-size:22px}}
+.has-scene .obj{width:76px;height:76px;font-size:38px}
+
+/* ---------- reduced motion: keep pose changes, drop travel / loops / shake ---------- */
+@media (prefers-reduced-motion:reduce){
+  .sl,.dino-mascot{transition:none!important}
+  .sun-rays,.cloud,.bird,.d-body,.d-tail,.d-head,.d-lid{animation:none!important}
+  .dino *,.dino-wrap{animation-duration:.01ms!important;animation-iteration-count:1!important}
+  .stage.shake .scene{animation:none}
+  .has-scene .choice,.hud .egg.pop{animation:none}
+  .fx-text.on{animation:none;opacity:1;transform:translateX(-50%)}
+  .p-roar .d-jaw{transform:rotate(40deg)!important}
+  .p-eat .d-jaw{transform:rotate(20deg)!important}
+}
