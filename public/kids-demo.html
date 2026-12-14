@@ -394,10 +394,22 @@
     round();
   }
 
-  function stageSpeak(){
+  async function stageSpeak(){
     setMove(3); setHint(''); controls.innerHTML='';
     objectsEl.innerHTML = `<div class="obj" style="cursor:default"><span>❓</span><span class="lbl">${G.subject}</span></div>`;
     const hiddenEl = objectsEl.children[0];
+    choicesEl.innerHTML = '';
+
+    // Rule: Dino performs the action FIRST (a ~10s demo), THEN asks the question.
+    if (G.dino) {
+      const v = G.verbs[0][0];
+      await DinoGame.center();
+      DinoGame.setFace(true);
+      hideBubble();
+      setHint('Mira lo que hace ' + G.bank.name + ' 👀');
+      await DinoGame.demo(v, 10);
+    }
+
     moveTo(hiddenEl); pointOn();
     speak('What is the ' + G.subject + ' doing?');
     choicesEl.innerHTML = G.verbs.slice(0,3).map(([v,e]) => choiceHTML(v,e)).join('');

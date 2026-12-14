@@ -6,8 +6,9 @@
 (function () {
   'use strict';
 
-  var INK = '#161616', MINT = '#8fe3c1', MINT_D = '#74cfa8', CREAM = '#fff4d6', SUN = '#ffe14d',
-      PINK = '#ff7ac6', OLIVE = '#56633c', SKY = '#a9d8ff';
+  // Palette measured from the Made in English Dino sprite sheet (sheet-dino-poses).
+  var INK = '#0f0f0d', MINT = '#9fedc5', MINT_D = '#7fd6aa', CREAM = '#fef4db', SUN = '#f0d050',
+      PINK = '#f090a0', OLIVE = '#506040', SKY = '#a9d8ff';
 
   var reduceMotion = function () {
     return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -46,6 +47,9 @@
         '<path d="M112 160 C118 118 206 112 232 150 C254 184 250 234 212 250 L146 250 C104 242 98 200 112 160 Z" fill="' + MINT + '" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"/>' +
         '<path d="M110 196 C112 224 126 242 150 247 L180 248 C140 232 126 212 130 184 Z" fill="url(#dd)" opacity=".9"/>' +
         '<path d="M196 150 C238 164 246 216 212 246 C176 254 160 216 170 188 C176 168 184 156 196 150 Z" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="3.5" stroke-linejoin="round"/>' +
+        // pink egg-shaped belly patch (the "lost egg" motif from the sheet)
+        '<ellipse cx="172" cy="190" rx="29" ry="40" fill="' + PINK + '" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>' +
+        '<ellipse cx="160" cy="173" rx="8" ry="12" fill="#fff" opacity=".5"/>' +
       '</g>' +
       // head group (neck pivot). inner <g> scales the head up a touch: big head = cute
       '<g class="d-head"><g transform="translate(-17 -12.5) scale(1.1)">' +
@@ -379,6 +383,39 @@
   function actHappy() { setPose('happy', 1300); sfx.chime(0); later(function () { sfx.chime(.1); }, 600); puff(5, 'dust'); return wait(1350); }
   function actShake() { setPose('shake', 800); sfx.oops(); return wait(850); }
 
+  /* ---- long demonstration (Hablar step: perform the action ~10s, then ask) ---- */
+  function demoEat(ms) {
+    var food = mascot.querySelector('.fx-food');
+    mascot.classList.add('m-eat', 'demo-eat');
+    food.style.setProperty('--fs', 1);
+    setPose('eat', ms);
+    sfx.pop();
+    var chomps = 6, t0 = 700, step = (ms - 1400) / chomps;
+    for (var i = 0; i < chomps; i++) {
+      (function (i) {
+        later(function () {
+          sfx.chomp(0);
+          food.style.setProperty('--fs', Math.max(0.1, 1 - (i + 1) / chomps * 0.88));
+          puff(4, 'crumb');
+        }, t0 + i * step);
+      })(i);
+    }
+    return wait(ms).then(function () { mascot.classList.remove('m-eat', 'demo-eat'); food.style.setProperty('--fs', 1); });
+  }
+
+  function demo(verb, seconds) {
+    seconds = seconds || 10;
+    var ms = seconds * 1000;
+    if (verb === 'eating') return demoEat(ms);
+    var dur = { walking: 2100, roaring: 2600, jumping: 1600, hiding: 2600 }[verb] || 2000;
+    var start = Date.now();
+    function loop() {
+      if (Date.now() - start >= ms - 400) { setPose('', 0); return Promise.resolve(); }
+      return act(verb).then(function () { return wait(350); }).then(loop);
+    }
+    return loop();
+  }
+
   function act(verb) {
     clearTimeout(poseTimer); clearTimers();
     mascot.classList.remove('m-eat', 'm-roar', 'm-hide'); stage.classList.remove('shake');
@@ -405,7 +442,7 @@
   window.DinoGame = {
     get active() { return DG.active; },
     mount: mount, unmount: unmount, act: act, walkTo: walkTo, walkInFrom: walkInFrom,
-    wave: actWave, happy: actHappy, shake: actShake,
+    wave: actWave, happy: actHappy, shake: actShake, demo: demo,
     setFace: function (r) { setFace(r); },
     center: function () { return walkTo(sw() / 2); },
     reset: function () { clearTimers(); setPose('', 0); mascot.classList.remove('m-eat', 'm-roar', 'm-hide'); },
