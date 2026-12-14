@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Dino Egg Hunt — Made in English</title>
+<style>
+  :root {
+    --ink: #161616;
+    --cream: #fff6e5;
+    --mint: #8fe3c1;
+    --leaf: #56633c;
+    --sky: #a9d8ff;
+    --pink: #ff7ac6;
+    --sun: #ffe14d;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #f0ead8; color: var(--ink);
+    display: flex; align-items: center; justify-content: center; height: 100%;
+  }
+  .game {
+    position: relative; width: min(96vw, 920px); height: min(92vh, 600px);
+    background: linear-gradient(#cfefff, #e8f7ff 55%, #d7f2e0 55.1%);
+    border: 3px solid var(--ink); border-radius: 18px; overflow: hidden;
+    box-shadow: 6px 6px 0 rgba(22,22,22,.15); user-select: none;
+  }
+  /* forest scenery */
+  .tree { position: absolute; bottom: 38%; }
+  .tree .trunk { width: 14px; height: 70px; background: #8a6b4a; border-radius: 4px; margin: 0 auto; border: 2px solid var(--ink); }
+  .tree .top { width: 0; height: 0; border-left: 48px solid transparent; border-right: 48px solid transparent; border-bottom: 84px solid var(--leaf); margin: 0 auto; filter: drop-shadow(2px 2px 0 rgba(22,22,22,.2)); }
+  .tree.small .top { border-left-width: 30px; border-right-width: 30px; border-bottom-width: 56px; }
+  .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 38%; background: var(--mint); border-top: 3px solid var(--ink); }
+  .ground::after { content: ''; position: absolute; left: 0; right: 0; top: 18px; height: 8px; background: repeating-linear-gradient(90deg, var(--leaf) 0 14px, transparent 14px 30px); opacity: .25; }
+
+  /* dino */
+  #dino { position: absolute; bottom: 30%; left: 40px; width: 150px; z-index: 5; transition: none; }
+  #dino svg { width: 100%; height: auto; display: block; }
+  #dino .leg-front, #dino .leg-back { transform-origin: 50% 0; }
+  #dino.walking .leg-front { animation: legF .42s infinite alternate ease-in-out; }
+  #dino.walking .leg-back  { animation: legB .42s infinite alternate ease-in-out; }
+  #dino.walking .body-group { animation: bob .42s infinite alternate ease-in-out; }
+  #dino.walking .tail { animation: sway .42s infinite alternate ease-in-out; transform-origin: 20% 60%; }
+  @keyframes legF { from { transform: rotate(14deg); } to { transform: rotate(-14deg); } }
+  @keyframes legB { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+  @keyframes bob { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+  @keyframes sway { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+
+  /* collectibles */
+  .item { position: absolute; bottom: 33%; font-size: 42px; z-index: 4; cursor: pointer; transition: transform .15s; line-height: 1; }
+  .item:hover { transform: scale(1.1); }
+  .item.near { animation: glow 1s infinite alternate ease-in-out; }
+  @keyframes glow { from { filter: drop-shadow(0 0 2px var(--sun)); } to { filter: drop-shadow(0 0 16px var(--sun)) drop-shadow(0 0 4px var(--pink)); } }
+  .item.pop { animation: pop .4s ease-out; }
+  @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.7) rotate(12deg); } 100% { transform: scale(0); opacity: 0; } }
+
+  /* HUD */
+  .hud { position: absolute; top: 12px; left: 12px; z-index: 10; background: var(--cream); border: 3px solid var(--ink); border-radius: 12px; padding: 8px 14px; font-weight: 800; font-size: 18px; display: flex; gap: 14px; box-shadow: 3px 3px 0 var(--ink); }
+  .hud .got { color: var(--leaf); }
+
+  /* word flash */
+  #flash { position: absolute; top: 30%; left: 50%; transform: translate(-50%,-50%) scale(0); z-index: 20; background: var(--pink); color: #fff; border: 3px solid var(--ink); border-radius: 16px; padding: 18px 30px; font-size: 40px; font-weight: 800; box-shadow: 5px 5px 0 var(--ink); pointer-events: none; }
+  #flash.show { animation: flash .9s ease-out; }
+  @keyframes flash { 0% { transform: translate(-50%,-50%) scale(0); } 25% { transform: translate(-50%,-50%) scale(1.15); } 50% { transform: translate(-50%,-50%) scale(1); } 80% { opacity: 1; } 100% { transform: translate(-50%,-50%) scale(1) translateY(-30px); opacity: 0; } }
+
+  /* controls */
+  .controls { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 10; display: flex; gap: 14px; }
+  .controls button { width: 72px; height: 72px; border-radius: 50%; border: 3px solid var(--ink); background: var(--sun); font-size: 34px; font-weight: 900; cursor: pointer; box-shadow: 3px 3px 0 var(--ink); color: var(--ink); }
+  .controls button:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--ink); }
+
+  /* win */
+  #win { position: absolute; inset: 0; z-index: 30; background: rgba(255,246,229,.94); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; padding: 20px; }
+  #win.show { display: flex; }
+  #win .egg { font-size: 90px; animation: bob 1s infinite alternate ease-in-out; }
+  #win h1 { margin: 0; font-size: clamp(28px, 6vw, 44px); text-transform: uppercase; letter-spacing: -.02em; }
+  #win p { margin: 0; font-size: 18px; color: #555; font-weight: 600; }
+  #win button { margin-top: 14px; border: 3px solid var(--ink); background: var(--pink); color: #fff; font-weight: 800; font-size: 18px; border-radius: 12px; padding: 12px 24px; cursor: pointer; box-shadow: 4px 4px 0 var(--ink); }
+  .hint { position: absolute; bottom: 44%; left: 50%; transform: translateX(-50%); z-index: 8; font-weight: 700; color: #555; background: rgba(255,255,255,.7); padding: 6px 14px; border-radius: 20px; font-size: 14px; pointer-events: none; }
+</style>
+</head>
+<body>
+<div class="game" id="game">
+  <!-- scenery -->
+  <div class="tree" style="left:6%;"><div class="top"></div><div class="trunk"></div></div>
+  <div class="tree small" style="left:20%; bottom:36%;"><div class="top"></div><div class="trunk"></div></div>
+  <div class="tree" style="left:40%;"><div class="top"></div><div class="trunk"></div></div>
+  <div class="tree small" style="left:58%;"><div class="top"></div><div class="trunk"></div></div>
+  <div class="tree" style="left:76%;"><div class="top"></div><div class="trunk"></div></div>
+  <div class="tree small" style="left:90%;"><div class="top"></div><div class="trunk"></div></div>
+  <div class="ground"></div>
+
+  <!-- collectibles -->
+  <div class="item egg"  data-word="egg"  style="left:22%;">🥚</div>
+  <div class="item rock" data-word="rock" style="left:34%;">🪨</div>
+  <div class="item egg"  data-word="egg"  style="left:52%;">🥚</div>
+  <div class="item rock" data-word="rock" style="left:64%;">🪨</div>
+  <div class="item egg"  data-word="egg"  style="left:78%;">🥚</div>
+  <div class="item rock" data-word="rock" style="left:86%;">🪨</div>
+
+  <!-- dino -->
+  <div id="dino">
+    <svg viewBox="0 0 220 170" xmlns="http://www.w3.org/2000/svg">
+      <g class="tail">
+        <path d="M48 96 Q20 92 10 72 Q8 88 34 102 Q44 104 50 100 Z" fill="#8fe3c1" stroke="#161616" stroke-width="5" stroke-linejoin="round"/>
+      </g>
+      <g class="leg-back">
+        <rect x="66" y="112" width="22" height="40" rx="9" fill="#7fd8b2" stroke="#161616" stroke-width="5"/>
+        <rect x="60" y="146" width="34" height="14" rx="7" fill="#8fe3c1" stroke="#161616" stroke-width="5"/>
+      </g>
+      <g class="leg-front">
+        <rect x="116" y="112" width="22" height="40" rx="9" fill="#8fe3c1" stroke="#161616" stroke-width="5"/>
+        <rect x="110" y="146" width="34" height="14" rx="7" fill="#8fe3c1" stroke="#161616" stroke-width="5"/>
+      </g>
+      <g class="body-group">
+        <ellipse cx="100" cy="96" rx="62" ry="42" fill="#8fe3c1" stroke="#161616" stroke-width="5"/>
+        <ellipse cx="98" cy="110" rx="36" ry="20" fill="#fff6e5"/>
+        <rect x="78" y="78" width="13" height="26" rx="6" fill="#8fe3c1" stroke="#161616" stroke-width="4"/>
+      </g>
+      <g class="head">
+        <path d="M118 52 Q142 22 188 30 Q212 42 208 70 Q204 96 170 96 Q130 96 122 78 Z" fill="#8fe3c1" stroke="#161616" stroke-width="5" stroke-linejoin="round"/>
+        <circle cx="176" cy="54" r="10" fill="#fff" stroke="#161616" stroke-width="3"/>
+        <circle cx="179" cy="54" r="4.5" fill="#161616"/>
+        <path d="M150 92 L156 106 L162 92 Z" fill="#fff" stroke="#161616" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M128 46 Q136 34 128 24 Q120 36 128 46 Z" fill="#ffe14d" stroke="#161616" stroke-width="2.5" stroke-linejoin="round"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- HUD -->
+  <div class="hud">
+    <span>🥚 <span id="egg-count" class="got">0</span>/3</span>
+    <span>🪨 <span id="rock-count" class="got">0</span>/3</span>
+  </div>
+
+  <div class="hint" id="hint">Use the arrows — or tap the buttons — then tap the egg or rock to pick it up!</div>
+
+  <div id="flash"></div>
+
+  <!-- win -->
+  <div id="win">
+    <div class="egg">🥚</div>
+    <h1>You found the lost egg!</h1>
+    <p>The baby dinosaur has its egg back. Well done, explorer!</p>
+    <button id="restart">Play again</button>
+  </div>
+
+  <!-- controls -->
+  <div class="controls">
+    <button id="left" aria-label="left">←</button>
+    <button id="right" aria-label="right">→</button>
+  </div>
+</div>
+
+<script>
+  const game = document.getElementById('game')
+  const dino = document.getElementById('dino')
+  const flash = document.getElementById('flash')
+  const hint = document.getElementById('hint')
+  const win = document.getElementById('win')
+
+  const DINO_SPEED = 5
+  const NEAR = 150
+  let dinoX = 40
+  let eggs = 0, rocks = 0
+  let moving = false
+  const keys = {}
+
+  const gameW = () => game.clientWidth
+  const dinoCX = () => dinoX + 75
+
+  function updateDino() {
+    const maxX = gameW() - 150
+    dinoX = Math.max(0, Math.min(maxX, dinoX))
+    dino.style.left = dinoX + 'px'
+    dino.classList.toggle('walking', moving)
+  }
+
+  function setFace(dir) {
+    // flip to face movement direction (SVG faces right by default)
+    dino.style.transform = dir === -1 ? 'scaleX(-1)' : 'scaleX(1)'
+  }
+
+  const AUDIO = { egg: 'audio/egg.mp3', rock: 'audio/rock.mp3', win: 'audio/win.mp3' }
+  function say(key, fallbackText) {
+    const url = AUDIO[key]
+    if (url) {
+      const a = new Audio(url)
+      a.play().catch(() => speakText(fallbackText || key))
+      return
+    }
+    speakText(fallbackText || key)
+  }
+  function speakText(text) {
+    try {
+      const u = new SpeechSynthesisUtterance(text)
+      u.lang = 'en-US'
+      u.rate = 0.85
+      u.pitch = 1.1
+      const voices = speechSynthesis.getVoices()
+      const male = voices.find(v => /male|Josh|Daniel|David|George|Google UK English Male/i.test(v.name))
+        || voices.find(v => v.lang === 'en-GB') || voices[0]
+      if (male) u.voice = male
+      speechSynthesis.speak(u)
+    } catch (e) { /* audio unavailable */ }
+  }
+
+  function flashWord(word) {
+    flash.textContent = word + '!'
+    flash.classList.remove('show')
+    void flash.offsetWidth
+    flash.classList.add('show')
+  }
+
+  function collect(item) {
+    const dinoPos = dinoCX()
+    const itemRect = item.getBoundingClientRect()
+    const gameRect = game.getBoundingClientRect()
+    const itemCX = itemRect.left - gameRect.left + itemRect.width / 2
+    if (Math.abs(itemCX - dinoPos) > NEAR) {
+      hint.textContent = 'Walk closer first!'
+      hint.style.opacity = 1
+      return
+    }
+    const word = item.dataset.word
+    flashWord(word)
+    say(word, word + '!')
+    if (word === 'egg') { eggs++; document.getElementById('egg-count').textContent = eggs }
+    else { rocks++; document.getElementById('rock-count').textContent = rocks }
+    item.classList.add('pop')
+    item.style.pointerEvents = 'none'
+    if (eggs >= 3 && rocks >= 3) {
+      setTimeout(() => { win.classList.add('show'); say('win', 'You found the lost egg!') }, 500)
+    }
+  }
+
+  function tick() {
+    if (keys.left) { moving = true; setFace(-1); dinoX -= DINO_SPEED }
+    else if (keys.right) { moving = true; setFace(1); dinoX += DINO_SPEED }
+    else { moving = false }
+    updateDino()
+    // highlight near items
+    document.querySelectorAll('.item:not(.pop)').forEach(it => {
+      const r = it.getBoundingClientRect(), g = game.getBoundingClientRect()
+      const cx = r.left - g.left + r.width / 2
+      it.classList.toggle('near', Math.abs(cx - dinoCX()) <= NEAR)
+    })
+    hint.style.opacity = (eggs + rocks > 0) ? 0 : hint.style.opacity
+    requestAnimationFrame(tick)
+  }
+
+  // keyboard
+  addEventListener('keydown', e => { keys[e.key] = true; if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') e.preventDefault() })
+  addEventListener('keyup', e => { keys[e.key] = false })
+
+  // touch buttons (hold)
+  function hold(btn, dir) {
+    const down = () => { keys['Arrow' + dir] = true; setFace(dir === 'Left' ? -1 : 1) }
+    const up = () => { keys['Arrow' + dir] = false }
+    btn.addEventListener('pointerdown', down)
+    btn.addEventListener('pointerup', up)
+    btn.addEventListener('pointerleave', up)
+  }
+  hold(document.getElementById('left'), 'Left')
+  hold(document.getElementById('right'), 'Right')
+
+  // collect on tap
+  document.querySelectorAll('.item').forEach(it => it.addEventListener('pointerdown', () => collect(it)))
+
+  // restart
+  document.getElementById('restart').addEventListener('click', () => location.reload())
+
+  // warm up speech voices
+  if ('speechSynthesis' in window) { speechSynthesis.getVoices() }
+
+  updateDino()
+  requestAnimationFrame(tick)
+</script>
+</body>
+</html>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useAuth } from '../lib/auth'
+import { subscribe, isBillingConfigured } from '../lib/billing'
 import { MOCK_LESSON, MIH_INTERESTS, FEEDBACK_DIFFICULTY, FEEDBACK_SPOKE } from '../data/mih'
 
 type Step = 'signup' | 'profile' | 'lesson' | 'feedback' | 'share'
@@ -28,6 +29,15 @@ export default function KidsBeta() {
       // demo mode
     }
     setSent(true)
+  }
+
+  async function onSubscribe() {
+    if (!user) return
+    try {
+      await subscribe(user.id, user.email ?? email)
+    } catch {
+      // demo mode / Paddle not configured
+    }
   }
 
   const signedIn = Boolean(user)
@@ -247,6 +257,22 @@ export default function KidsBeta() {
             <button className="btn btn-ghost" onClick={() => advance('signup')}>
               Start over
             </button>
+          </div>
+
+          <div className="win grid gap-4 border-2 border-ink bg-sun p-5 sm:p-6">
+            <div className="tbar">
+              <span className="title">Keep going</span>
+            </div>
+            <h2 className="text-title">8 lessons a month, built around what they love</h2>
+            <p className="text-body text-muted">
+              €9/month. A new theme every month, and something real your child makes at the end.
+            </p>
+            <button className="btn" onClick={onSubscribe} disabled={!user}>
+              Subscribe — €9/month &rarr;
+            </button>
+            {!isBillingConfigured() && (
+              <p className="text-caption text-muted">Payments go live soon.</p>
+            )}
           </div>
         </div>
       )}
