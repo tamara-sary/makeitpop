@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 768 1024">
+  <g stroke="#161616" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <!-- tail -->
+    <path fill="#8fe3c1" d="M250,690 C180,725 125,705 86,655 C66,630 38,642 42,678 C52,788 140,866 285,862 Z"/>
+
+    <!-- far leg -->
+    <path fill="#8fe3c1" d="M425,820 C432,860 434,890 432,915 C430,948 452,960 488,960 L548,960 C584,960 586,914 550,906 C530,901 520,894 520,878 L532,820 Z"/>
+
+    <!-- back plates (behind the body so their bases tuck in cleanly) -->
+    <g fill="#56633c">
+      <path d="M352,148 L369,87 Q375,74 386,84 L434,136 Z"/>
+      <path d="M270,212 L262,134 Q262,119 276,125 L342,160 Z"/>
+      <path d="M244,330 L184,271 Q174,259 190,255 L262,240 Z"/>
+      <path d="M270,538 L188,522 Q172,521 181,535 L218,602 Z"/>
+      <path d="M220,606 L141,616 Q126,620 136,632 L188,696 Z"/>
+    </g>
+
+    <!-- head and body, one smooth silhouette -->
+    <path fill="#8fe3c1" d="M440,120
+      C535,120 595,168 615,232
+      C680,238 730,284 730,355
+      C730,430 675,472 595,475
+      C565,476 538,484 522,498
+      C520,528 545,550 560,585
+      C600,670 600,770 545,835
+      C500,885 430,900 360,895
+      C270,890 200,850 180,780
+      C155,700 180,600 245,530
+      C275,500 285,478 270,452
+      C240,412 224,362 228,300
+      C236,192 330,120 440,120 Z"/>
+
+    <!-- belly -->
+    <path fill="#fff6e5" d="M522,498
+      C520,528 545,550 560,585
+      C600,670 600,770 545,835
+      C515,868 478,884 438,891
+      C372,872 340,815 346,735
+      C354,625 430,525 522,498 Z"/>
+    <path fill="none" stroke-width="4" d="M370,742 Q470,772 581,736 M376,806 Q465,838 562,810"/>
+
+    <!-- near leg -->
+    <path fill="#8fe3c1" d="M255,757
+      C305,730 378,755 378,820
+      C378,850 364,868 366,890
+      C368,908 384,908 400,914
+      C440,927 436,968 396,968
+      L288,968
+      C256,968 250,945 260,926
+      C270,904 264,888 248,870
+      C215,828 218,778 255,757 Z"/>
+    <path fill="none" stroke-width="5" d="M394,968 Q390,954 399,944 M362,968 Q358,954 367,944"/>
+
+    <!-- tiny arm -->
+    <path fill="#8fe3c1" d="M466,584 C505,576 538,604 582,604 C620,606 622,648 592,656 C550,670 494,668 464,642 C440,620 444,590 466,584 Z"/>
+    <path fill="none" stroke-width="4" d="M611,622 L594,625 M608,642 L592,640"/>
+
+    <!-- jaw crease -->
+    <path fill="none" stroke-width="5" d="M522,498 Q500,508 476,504"/>
+
+    <!-- eye -->
+    <ellipse cx="522" cy="248" rx="50" ry="62" fill="#ffffff"/>
+    <ellipse cx="534" cy="256" rx="31" ry="39" fill="#161616" stroke="none"/>
+    <circle cx="546" cy="239" r="12" fill="#ffffff" stroke="none"/>
+    <circle cx="524" cy="275" r="5" fill="#ffffff" stroke="none"/>
+
+    <!-- smile -->
+    <path fill="none" d="M556,392 C592,432 652,432 696,388"/>
+    <path fill="none" stroke-width="5" d="M545,401 Q553,388 570,388"/>
+
+    <!-- blush -->
+    <ellipse cx="492" cy="355" rx="39" ry="24" fill="#ff7ac6" stroke-width="4"/>
+
+    <!-- nostrils -->
+    <circle cx="678" cy="300" r="6.5" fill="#161616" stroke="none"/>
+    <circle cx="705" cy="312" r="5.5" fill="#161616" stroke="none"/>
+
+    <!-- spots -->
+    <g stroke-width="5">
+      <circle cx="262" cy="636" r="31" fill="#ff7ac6"/>
+      <circle cx="302" cy="702" r="17" fill="#ffe14d"/>
+      <circle cx="120" cy="752" r="19" fill="#ff7ac6"/>
+      <circle cx="298" cy="262" r="22" fill="#ffe14d"/>
+    </g>
+
+    <!-- sparkles -->
+    <path fill="#ffe14d" stroke-width="5" d="M112,292 Q121,337 164,348 Q121,359 112,404 Q103,359 60,348 Q103,337 112,292 Z"/>
+    <path fill="#a9d8ff" stroke-width="5" d="M668,96 Q675,132 710,141 Q675,150 668,186 Q661,150 626,141 Q661,132 668,96 Z"/>
+  </g>
+</svg>

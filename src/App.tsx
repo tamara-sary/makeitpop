@@ -15,6 +15,7 @@ import Profile from './pages/Profile'
 import Academy from './pages/Academy'
 import KidsLanding from './pages/KidsLanding'
 import KidsBeta from './pages/KidsBeta'
+import { DinoGame } from './components/DinoGame'
 
 // Supabase sends people to the Site URL (often "/") when /auth/callback isn't on its Redirect URLs list.
 // If a sign-in token or error lands on any other page, hand it to the callback instead of dropping it.
@@ -66,6 +67,7 @@ export default function App() {
             <Route path="/kids" element={<KidsLanding />} />
             <Route path="/kids/beta" element={<KidsBeta />} />
             <Route path="/steam-room" element={<SteamRoom />} />
+            <Route path="/dino-game" element={<DinoGame />} />
             <Route path="/me" element={<Profile />} />
             <Route path="/auth/callback" element={<AuthCallback />} />
             <Route path="/how-it-works" element={<Navigate to="/" replace />} />
