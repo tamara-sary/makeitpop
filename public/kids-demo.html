@@ -398,54 +398,67 @@
     setMove(3); setHint(''); controls.innerHTML='';
     objectsEl.innerHTML = `<div class="obj" style="cursor:default"><span>❓</span><span class="lbl">${G.subject}</span></div>`;
     const hiddenEl = objectsEl.children[0];
-    choicesEl.innerHTML = '';
+    const verbs = G.verbs.slice(0, 3);
+    let round = 0;
 
-    // Rule: Dino performs the action FIRST (a ~10s demo), THEN asks the question.
-    if (G.dino) {
-      const v = G.verbs[0][0];
-      await DinoGame.center();
-      DinoGame.setFace(true);
-      hideBubble();
-      setHint('Mira lo que hace ' + G.bank.name + ' 👀');
-      await DinoGame.demo(v, 10);
+    function askRound(){
+      if (round >= verbs.length){ stageDone(); return; }
+      const v = verbs[round][0];
+      choicesEl.innerHTML = '';
+
+      const doAsk = ()=>{
+        moveTo(hiddenEl); pointOn();
+        speak('What is the ' + G.subject + ' doing?');
+        choicesEl.innerHTML = verbs.map(([w,e]) => choiceHTML(w,e)).join('');
+        const els = [...choicesEl.children];
+        setHint('Responde tocando la acción correcta 🗣️');
+        els.forEach(el => el.onclick = async ()=>{
+          if (busy) return; busy = true;
+          const right = el.dataset.v === v;
+          if (G.dino){
+            DinoGame.unlock();
+            el.classList.add(right ? 'good' : 'bad');
+            choicesEl.classList.add('locked');
+            await DinoGame.act(el.dataset.v);
+            choicesEl.classList.remove('locked');
+            if (right){
+              pointOff(); celebrate(); DinoGame.chime(0);
+              speak(phrase(v) + ' 🎉');
+              setTimeout(()=>{ busy = false; round++; askRound(); }, 1500);
+            } else {
+              el.classList.remove('bad');
+              speakSilent('Oops! Try again!');
+              await DinoGame.shake();
+              speakSilent('What is the ' + G.subject + ' doing?');
+              busy = false;
+            }
+            return;
+          }
+          if (right){
+            el.classList.add('good'); pointOff(); celebrate();
+            speak(phrase(v) + ' 🎉');
+            setTimeout(()=>{ busy = false; round++; askRound(); }, 1400);
+          } else {
+            el.classList.add('bad');
+            setTimeout(()=>{ el.classList.remove('bad'); busy = false; }, 400);
+          }
+        });
+      };
+
+      // Rule: Dino performs the action for ~5s, THEN asks "What is the dino doing?"
+      if (G.dino){
+        DinoGame.center().then(()=>{
+          DinoGame.setFace(true);
+          hideBubble();
+          setHint('Mira lo que hace ' + G.bank.name + ' 👀');
+          return DinoGame.demo(v, 5);
+        }).then(doAsk);
+      } else {
+        doAsk();
+      }
     }
 
-    moveTo(hiddenEl); pointOn();
-    speak('What is the ' + G.subject + ' doing?');
-    choicesEl.innerHTML = G.verbs.slice(0,3).map(([v,e]) => choiceHTML(v,e)).join('');
-    const els = [...choicesEl.children];
-    setHint('Responde tocando la acción correcta 🗣️');
-    els.forEach(el => el.onclick = async ()=>{
-      if (busy) return; busy = true;
-      if (G.dino){
-        const right = el.dataset.v === G.verbs[0][0];
-        DinoGame.unlock();
-        el.classList.add(right ? 'good' : 'bad');
-        choicesEl.classList.add('locked');
-        await DinoGame.act(el.dataset.v);
-        choicesEl.classList.remove('locked');
-        if (right){
-          pointOff(); celebrate(); DinoGame.hudFill(G.verbs.length, G.verbs.length);
-          speak(phrase(G.verbs[0][0]) + ' 🎉');
-          setTimeout(()=>{ busy=false; stageDone(); }, 1500);
-        } else {
-          el.classList.remove('bad');
-          speakSilent('Oops! Try again!');
-          await DinoGame.shake();
-          speakSilent('What is the ' + G.subject + ' doing?');
-          busy = false;
-        }
-        return;
-      }
-      if (el.dataset.v === G.verbs[0][0]){
-        el.classList.add('good'); pointOff(); celebrate();
-        speak(phrase(G.verbs[0][0]) + ' 🎉');
-        setTimeout(()=>{ busy=false; stageDone(); }, 1400);
-      } else {
-        el.classList.add('bad');
-        setTimeout(()=>{ el.classList.remove('bad'); busy=false; }, 400);
-      }
-    });
+    askRound();
   }
 
   function stageDone(){

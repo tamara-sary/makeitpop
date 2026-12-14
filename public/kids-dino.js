@@ -47,9 +47,6 @@
         '<path d="M112 160 C118 118 206 112 232 150 C254 184 250 234 212 250 L146 250 C104 242 98 200 112 160 Z" fill="' + MINT + '" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"/>' +
         '<path d="M110 196 C112 224 126 242 150 247 L180 248 C140 232 126 212 130 184 Z" fill="url(#dd)" opacity=".9"/>' +
         '<path d="M196 150 C238 164 246 216 212 246 C176 254 160 216 170 188 C176 168 184 156 196 150 Z" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="3.5" stroke-linejoin="round"/>' +
-        // pink egg-shaped belly patch (the "lost egg" motif from the sheet)
-        '<ellipse cx="172" cy="190" rx="29" ry="40" fill="' + PINK + '" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>' +
-        '<ellipse cx="160" cy="173" rx="8" ry="12" fill="#fff" opacity=".5"/>' +
       '</g>' +
       // head group (neck pivot). inner <g> scales the head up a touch: big head = cute
       '<g class="d-head"><g transform="translate(-17 -12.5) scale(1.1)">' +
@@ -390,7 +387,7 @@
     food.style.setProperty('--fs', 1);
     setPose('eat', ms);
     sfx.pop();
-    var chomps = 6, t0 = 700, step = (ms - 1400) / chomps;
+    var chomps = Math.max(3, Math.round(ms / 1300)), t0 = 600, step = (ms - 1200) / chomps;
     for (var i = 0; i < chomps; i++) {
       (function (i) {
         later(function () {
