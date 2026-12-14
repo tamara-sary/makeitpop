@@ -186,11 +186,12 @@
 <footer><div class="wrap">Make it happen · kids — lección interactiva de prueba (voz ElevenLabs).</div></footer>
 
 <script src="/kids-dino.js"></script>
+<script src="/kids-egg-hunt.js"></script>
 <script>
   // ================= interest bank =================
   const BANK = {
     dinosaurios:{ mascot:'🦕', name:'Dino', theme:'The Dino Egg Hunt', hero:'A baby dinosaur lost its egg. You are the explorer who finds it!', adj:'green', bg:'#eaf6e8',
-      objects:[['dino','🦖'],['egg','🥚'],['rock','🪨'],['tree','🌳'],['tail','🐊']],
+      objects:[['dino','<img src="/dino-icon.svg" alt="" style="height:52px">'],['egg','🥚'],['rock','🪨'],['tree','🌳'],['tail','🐊']],
       actions:[['eating','🍴'],['walking','🚶'],['roaring','🦁'],['jumping','🤸'],['hiding','🙈']] },
     futbol:{ mascot:'⚽', name:'Balón', theme:'The Big Match', hero:'The final match. You are the striker who scores the winning goal!', adj:'fast', bg:'#e8f3ec',
       objects:[['ball','⚽'],['goal','🥅'],['team','👕'],['boots','👟'],['pitch','🌱']],
@@ -289,7 +290,7 @@
     const b = G.bank;
     setMove(0); setHint(''); hideBubble(); controls.innerHTML = '';
     objectsEl.innerHTML = ''; choicesEl.innerHTML = '';
-    DinoGame.reset(); DinoGame.hud(G.verbs.length);
+    DinoGame.reset();
     DinoGame.walkInFrom('left');
     setTimeout(()=>{ DinoGame.wave(); speak("Hello! I'm " + b.name + '!'); }, 1500);
     setTimeout(()=>{ speak(b.hero); }, 3700);
@@ -344,12 +345,29 @@
     tour();
   }
 
+  let hunt = null;
+  function stagePlayDino(){
+    setMove(2); controls.innerHTML=''; pointOff(); hideBubble();
+    objectsEl.innerHTML = ''; choicesEl.innerHTML = '';
+    DinoGame.reset(); DinoGame.unlock();
+    if (hunt) hunt.destroy();
+    setHint('Busca 3 huevos y 3 piedras · flechas ← → para caminar, ESPACIO para saltar');
+    say('Find three eggs and three rocks!');
+    hunt = EggHunt.start(stage, { say, onWin(){
+      setHint('🎉 ¡Lo conseguiste!');
+      controls.innerHTML = '<button class="btn ghost" id="replay">↺ Jugar otra vez</button> <button class="btn" id="go3">Seguir →</button>';
+      $('replay').onclick = stagePlayDino;
+      $('go3').onclick = ()=>{ hunt.destroy(); hunt = null; stageSpeak(); };
+    }});
+  }
+
   function stagePlay(){
+    if (G.dino) return stagePlayDino();
     setMove(2); setHint(''); controls.innerHTML=''; pointOff(); hideBubble();
     objectsEl.innerHTML = '';
     choicesEl.innerHTML = G.verbs.map(([v,e]) => choiceHTML(v,e)).join('');
     const els = [...choicesEl.children];
-    let i = 0, found = 0;
+    let i = 0;
     function round(){
       if (i >= G.verbs.length){ choicesEl.innerHTML=''; stageSpeak(); return; }
       const [v,e] = G.verbs[i];
@@ -359,27 +377,6 @@
         el.classList.remove('good','bad');
         el.onclick = async ()=>{
           if (busy) return; busy = true;
-          if (G.dino){
-            // Dino performs whatever was tapped; only the right one counts.
-            const right = el.dataset.v === v;
-            DinoGame.unlock();
-            el.classList.add(right ? 'good' : 'bad');
-            choicesEl.classList.add('locked');
-            await DinoGame.act(el.dataset.v);
-            choicesEl.classList.remove('locked');
-            if (right){
-              celebrate(); DinoGame.chime(0); DinoGame.hudFill(++found, G.verbs.length);
-              speak('Yes! ' + phrase(v));
-              setTimeout(()=>{ busy=false; i++; round(); }, 1500);
-            } else {
-              el.classList.remove('bad');
-              speakSilent('Oops! Try again!');
-              await DinoGame.shake();
-              speakSilent('Simon says… ' + cap(G.subject) + ' is ' + v + '!');
-              busy = false;
-            }
-            return;
-          }
           if (el.dataset.v === v){
             el.classList.add('good'); celebrate();
             speak('Yes! ' + phrase(v));
@@ -485,6 +482,7 @@
   }
 
   // ================= start =================
+  const playOnly = new URLSearchParams(location.search).get('move') === 'play';
   $('onb-form').addEventListener('submit', function(e){
     e.preventDefault();
     const age = Number($('age').value);
@@ -508,15 +506,21 @@
       stage.style.background = b.bg;
     }
     if (b.mascot === '🦕') {
-      $('theme-line').innerHTML = '<img src="/dino-icon.png" alt="" style="width:22px;height:auto;vertical-align:-4px;display:inline-block;margin-right:2px"> ' + b.theme;
+      $('theme-line').innerHTML = '<img src="/dino-icon.svg" alt="" style="width:22px;height:auto;vertical-align:-4px;display:inline-block;margin-right:2px"> ' + b.theme;
     } else {
       $('theme-line').textContent = b.mascot + ' ' + b.theme;
     }
     $('onboarding').hidden = true;
     $('game').hidden = false;
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    stageWarmup();
+    if (playOnly && G.dino) stagePlay(); else stageWarmup();
   });
+
+  // Shortcut to try the game on its own: /kids-demo.html?move=play
+  if (playOnly) {
+    $('age').value = '6'; $('interest').value = 'dinosaurios';
+    $('onb-form').requestSubmit();
+  }
 </script>
 </body>
 </html>

@@ -15,62 +15,62 @@
   };
 
   /* ------------------------------------------------------------------ Dino rig */
-  // viewBox 320x300, facing right, feet on y=282. Every moving part is its own <g class="d-*">.
-  var LEG = function (cls, x, fill) {
-    return '<g transform="translate(' + x + ' 236)"><g class="d-leg ' + cls + '">' +
-      '<path d="M-20 0 C-22 18 -22 30 -22 35 C-35 39 -31 47 -20 47 L24 47 C35 47 35 38 25 34 C23 28 22 14 20 0 Z" fill="' + fill + '" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"/>' +
-      '<ellipse cx="2" cy="41" rx="5" ry="6" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="2.5"/>' +
-      '<ellipse cx="17" cy="41" rx="5" ry="6" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="2.5"/>' +
-      '</g></g>';
+  // viewBox 320x300, facing right, feet on y=282. Art is dino-side.svg (768x1024 space),
+  // cut into moving parts: every one is its own <g class="d-*">.
+  var SKIN = '#8fe3c1', BELLY = '#fff6e5', BLUSH = '#ff7ac6', YOLK = '#ffe14d', PLATE = '#56633c', LINE = '#161616';
+  var path = function (d, fill, w) {
+    return '<path d="' + d + '" fill="' + fill + '"' + (w === 0 ? ' stroke="none"' : ' stroke-width="' + (w || 6) + '"') + '/>';
   };
-  // dorsal plate: rounded spike, rotated to point away from the back
-  var SPIKE = function (x, y, r, s) {
-    return '<path transform="translate(' + x + ' ' + y + ') rotate(' + r + ') scale(' + s + ')" d="M-14 8 C-11 -8 -5 -19 0 -25 C5 -19 11 -8 14 8 Z" fill="' + OLIVE + '" stroke="' + INK + '" stroke-width="' + (4.5 / s).toFixed(2) + '" stroke-linejoin="round"/>';
+  var dot = function (x, y, r, fill) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + fill + '" stroke-width="5"/>'; };
+  var plate = function (d) { return path(d, PLATE); };
+  // every part shares the same placement and outline style
+  var part = function (cls, inner) {
+    return '<g class="' + cls + '"><g class="d-art" transform="translate(160 282) scale(.32) translate(-384 -968)" stroke="' + LINE + '" stroke-linejoin="round" stroke-linecap="round">' + inner + '</g></g>';
   };
 
   var DINO_SVG =
     '<svg class="dino" id="dino" viewBox="0 0 320 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dino, el dinosaurio">' +
-    '<defs><pattern id="dd" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="' + INK + '" opacity=".5"/></pattern></defs>' +
-    '<ellipse class="d-shadow" cx="165" cy="285" rx="92" ry="9" fill="' + INK + '" opacity=".18"/>' +
+    '<ellipse class="d-shadow" cx="160" cy="283" rx="92" ry="8" fill="' + LINE + '" opacity=".18"/>' +
     '<g class="d-all">' +
-      // tail (with its own plates)
-      '<g class="d-tail">' +
-        SPIKE(104, 172, -8, .95) + SPIKE(76, 165, -2, .8) + SPIKE(50, 152, 6, .65) +
-        '<path d="M128 166 C96 180 60 176 30 150 C22 143 13 147 18 158 C36 198 84 238 132 242 Z" fill="' + MINT + '" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"/>' +
-        '<path d="M44 176 C70 206 104 226 130 232 L132 242 C84 238 36 198 18 158 Z" fill="url(#dd)" opacity=".9"/>' +
+      part('d-tail',
+        path('M250,690 C180,725 125,705 86,655 C66,630 38,642 42,678 C52,788 140,866 285,862 Z', SKIN) +
+        dot(120, 752, 19, BLUSH)) +
+      part('d-leg far', path('M425,820 C432,860 434,890 432,915 C430,948 452,960 488,960 L548,960 C584,960 586,914 550,906 C530,901 520,894 520,878 L532,820 Z', SKIN)) +
+      part('d-body',
+        plate('M270,538 L188,522 Q172,521 181,535 L218,602 Z') + plate('M220,606 L141,616 Q126,620 136,632 L188,696 Z') +
+        // torso; its top edge bulges up under the head so no gap opens when the head tilts
+        path('M270,452 C330,370 470,390 522,498 C520,528 545,550 560,585 C600,670 600,770 545,835 C500,885 430,900 360,895 C270,890 200,850 180,780 C155,700 180,600 245,530 C275,500 285,478 270,452 Z', SKIN, 0) +
+        '<path d="M522,498 C520,528 545,550 560,585 C600,670 600,770 545,835 C500,885 430,900 360,895 C270,890 200,850 180,780 C155,700 180,600 245,530 C275,500 285,478 270,452" fill="none" stroke-width="6"/>' +
+        path('M522,498 C520,528 545,550 560,585 C600,670 600,770 545,835 C515,868 478,884 438,891 C372,872 340,815 346,735 C354,625 430,525 522,498 Z', BELLY) +
+        '<path d="M370,742 Q470,772 581,736 M376,806 Q465,838 562,810" fill="none" stroke-width="4"/>' +
+        dot(262, 636, 31, BLUSH) + dot(302, 702, 17, YOLK)) +
+      part('d-leg near',
+        path('M255,757 C305,730 378,755 378,820 C378,850 364,868 366,890 C368,908 384,908 400,914 C440,927 436,968 396,968 L288,968 C256,968 250,945 260,926 C270,904 264,888 248,870 C215,828 218,778 255,757 Z', SKIN) +
+        '<path d="M394,968 Q390,954 399,944 M362,968 Q358,954 367,944" fill="none" stroke-width="5"/>') +
+      '<g class="d-head">' +
+        part('d-skull',
+          plate('M352,148 L369,87 Q375,74 386,84 L434,136 Z') + plate('M270,212 L262,134 Q262,119 276,125 L342,160 Z') + plate('M244,330 L184,271 Q174,259 190,255 L262,240 Z') +
+          path('M440,120 C535,120 595,168 615,232 C680,238 730,284 730,355 C730,364 728,372 724,378 C660,436 592,440 545,401 C520,425 515,465 522,498 C500,512 300,512 270,452 C240,412 224,362 228,300 C236,192 330,120 440,120 Z', SKIN, 0) +
+          '<path d="M270,452 C240,412 224,362 228,300 C236,192 330,120 440,120 C535,120 595,168 615,232 C680,238 730,284 730,355 C730,364 728,372 724,378" fill="none" stroke-width="6"/>') +
+        // inside of the mouth, hidden behind the jaw until it drops
+        part('d-mouth', path('M548,405 C592,438 660,436 718,386 C708,438 660,462 600,462 C560,462 540,440 548,405 Z', BLUSH, 4)) +
+        part('d-jaw',
+          path('M545,401 C592,440 660,436 724,378 C728,430 675,472 595,475 C565,476 538,484 522,498 C515,465 520,425 545,401 Z', SKIN, 0) +
+          '<path d="M724,378 C728,430 675,472 595,475 C565,476 538,484 522,498" fill="none" stroke-width="6"/>' +
+          '<path d="M545,401 C592,440 660,436 712,390 M545,401 Q553,388 570,388" fill="none" stroke-width="6"/>' +
+          '<path d="M522,498 Q500,508 476,504" fill="none" stroke-width="5"/>') +
+        part('d-face',
+          '<ellipse cx="492" cy="355" rx="39" ry="24" fill="' + BLUSH + '" stroke-width="4"/>' +
+          '<circle cx="678" cy="300" r="6.5" fill="' + LINE + '" stroke="none"/><circle cx="705" cy="312" r="5.5" fill="' + LINE + '" stroke="none"/>' +
+          dot(298, 262, 22, YOLK) +
+          '<g class="d-eye"><ellipse cx="522" cy="248" rx="50" ry="62" fill="#fff" stroke-width="6"/>' +
+          '<ellipse cx="534" cy="256" rx="31" ry="39" fill="' + LINE + '" stroke="none"/>' +
+          '<circle cx="546" cy="239" r="12" fill="#fff" stroke="none"/><circle cx="524" cy="275" r="5" fill="#fff" stroke="none"/>' +
+          '<ellipse class="d-lid" cx="522" cy="248" rx="51" ry="63" fill="' + SKIN + '" stroke-width="6"/></g>') +
       '</g>' +
-      // legs sit behind the body so only the feet show
-      LEG('far', 148, MINT_D) + LEG('near', 200, MINT) +
-      // body + belly
-      '<g class="d-body">' +
-        SPIKE(146, 112, -30, 1.05) + SPIKE(124, 136, -42, 1.05) + SPIKE(108, 164, -52, 1) +
-        '<path d="M112 160 C118 118 206 112 232 150 C254 184 250 234 212 250 L146 250 C104 242 98 200 112 160 Z" fill="' + MINT + '" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"/>' +
-        '<path d="M110 196 C112 224 126 242 150 247 L180 248 C140 232 126 212 130 184 Z" fill="url(#dd)" opacity=".9"/>' +
-        '<path d="M196 150 C238 164 246 216 212 246 C176 254 160 216 170 188 C176 168 184 156 196 150 Z" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="3.5" stroke-linejoin="round"/>' +
-      '</g>' +
-      // head group (neck pivot). inner <g> scales the head up a touch: big head = cute
-      '<g class="d-head"><g transform="translate(-17 -12.5) scale(1.1)">' +
-        '<g class="d-leaf"><path d="M158 76 C142 48 160 24 194 30 C198 58 184 78 158 76 Z" fill="' + SUN + '" stroke="' + INK + '" stroke-width="4.5" stroke-linejoin="round"/>' +
-        '<path d="M163 71 C173 57 183 46 190 37" fill="none" stroke="' + INK + '" stroke-width="3" stroke-linecap="round"/></g>' +
-        SPIKE(152, 82, -38, .75) +
-        // mouth interior (revealed when the jaw drops)
-        '<g class="d-mouth"><path d="M204 122 L284 116 L268 144 L214 146 Z" fill="' + PINK + '" stroke="' + INK + '" stroke-width="4" stroke-linejoin="round"/>' +
-        '<ellipse cx="244" cy="136" rx="22" ry="7" fill="#ff4fa6"/></g>' +
-        // skull / snout (rounder)
-        '<path d="M146 106 C140 62 190 34 236 46 C266 54 290 76 294 98 C296 110 290 117 282 118 C262 128 230 130 204 122 C172 130 150 124 146 106 Z" fill="' + MINT + '" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"/>' +
-        '<ellipse cx="214" cy="112" rx="11" ry="7" fill="#ffa3d4" opacity=".85"/>' +
-        '<ellipse cx="280" cy="92" rx="3" ry="4.2" fill="' + INK + '"/>' +
-        '<path d="M222 62 Q236 53 251 60" fill="none" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/>' +
-        '<g class="d-eye"><ellipse cx="236" cy="85" rx="15" ry="17" fill="#fff" stroke="' + INK + '" stroke-width="4.5"/>' +
-        '<circle class="d-pupil" cx="240" cy="87" r="9.5" fill="' + INK + '"/><circle cx="243.5" cy="82" r="3.6" fill="#fff"/>' +
-        '<ellipse class="d-lid" cx="236" cy="85" rx="16" ry="18" fill="' + MINT + '" stroke="' + INK + '" stroke-width="4.5"/></g>' +
-        // jaw drawn AFTER the skull so the tooth pokes up over the lip
-        '<g class="d-jaw"><path d="M204 121 C230 130 262 128 284 117 C290 136 274 150 250 152 C226 154 208 146 198 132 Z" fill="' + MINT + '" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"/>' +
-        '<path d="M246 127 L253 112 L261 125 Z" fill="#fff" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/></g>' +
-      '</g></g>' +
-      // arm: a stubby nub reaching forward, two claws
-      '<g class="d-arm"><path d="M214 178 C232 172 254 180 260 194 C264 203 255 208 247 205 C238 201 226 197 214 194 Z" fill="' + MINT + '" stroke="' + INK + '" stroke-width="4.5" stroke-linejoin="round"/>' +
-      '<circle cx="257" cy="204" r="3.8" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="2.2"/><circle cx="247" cy="208" r="3.8" fill="' + CREAM + '" stroke="' + INK + '" stroke-width="2.2"/></g>' +
+      part('d-arm',
+        path('M466,584 C505,576 538,604 582,604 C620,606 622,648 592,656 C550,670 494,668 464,642 C440,620 444,590 466,584 Z', SKIN) +
+        '<path d="M611,622 L594,625 M608,642 L592,640" fill="none" stroke-width="4"/>') +
     '</g></svg>';
 
   var FX_HTML =
@@ -87,7 +87,7 @@
   /* --------------------------------------------------------------- nature scene */
   function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
-  function sceneHTML() {
+  function sceneParts() {
     var rnd = mulberry(11);
     var layer = function (depth, cls, inner) {
       return '<svg class="sl ' + cls + '" data-depth="' + depth + '" viewBox="0 0 800 460" preserveAspectRatio="xMidYMax slice" style="--d:' + depth + '" aria-hidden="true">' + inner + '</svg>';
@@ -166,12 +166,26 @@
     // foreground corner rocks + grass (above UI is NOT needed: UI sits on top of the scene)
     var fg = rock(34, 462, 1.9, '#d9d4ea') + rock(96, 470, 1.1, '#c9c3e0') + rock(770, 466, 1.7, '#d9d4ea') + rock(716, 472, .9, '#c9c3e0');
 
-    return layer(.05, 'l-sun', sun) +
-      layer(.12, 'l-clouds', clouds + bird(210, 150) + bird(250, 128)) +
-      layer(.3, 'l-far', far) +
-      layer(.5, 'l-hills', hills) +
-      layer(.75, 'l-ground', ground + rocks + bits) +
-      layer(1.2, 'l-fg', fg);
+    return { layer: layer, defs: defs, sun: sun, clouds: clouds + bird(210, 150) + bird(250, 128), far: far, hills: hills, ground: ground + rocks + bits, fg: fg };
+  }
+
+  function sceneHTML() {
+    var p = sceneParts(), layer = p.layer;
+    return layer(.05, 'l-sun', p.sun) +
+      layer(.12, 'l-clouds', p.clouds) +
+      layer(.3, 'l-far', p.far) +
+      layer(.5, 'l-hills', p.hills) +
+      layer(.75, 'l-ground', p.ground) +
+      layer(1.2, 'l-fg', p.fg);
+  }
+
+  // The same scenery as standalone SVG documents, so canvas games can scroll it.
+  function sceneLayers() {
+    var p = sceneParts(), out = {};
+    ['sun', 'clouds', 'far', 'hills', 'ground', 'fg'].forEach(function (k) {
+      out[k] = '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="460" viewBox="0 0 800 460">' + p.defs + p[k] + '</svg>';
+    });
+    return out;
   }
 
   /* ------------------------------------------------------------------- audio */
@@ -444,6 +458,8 @@
     center: function () { return walkTo(sw() / 2); },
     reset: function () { clearTimers(); setPose('', 0); mascot.classList.remove('m-eat', 'm-roar', 'm-hide'); },
     hud: hud, hudFill: hudFill, hudHide: hudHide,
+    sceneLayers: sceneLayers, muted: function () { return sfx.muted(); },
+    step: function () { sfx.step(0); }, boing: function () { sfx.boing(); }, thud: function () { sfx.thud(0); },
     pop: function () { sfx.pop(); }, chime: function (d) { sfx.chime(d); }, unlock: function () { sfx.unlock(); },
     _setPose: setPose
   };

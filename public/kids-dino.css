@@ -32,11 +32,12 @@
 .dino-wrap[data-face=l] .dino-flip{transform:scaleX(-1)}
 .dino{display:block;width:100%;height:auto;overflow:visible}
 .dino *{transform-box:fill-box}
+.dino .d-art{transform-box:view-box;transform-origin:0 0}
 
 .d-all{transform-origin:50% 100%}
 .d-body{transform-origin:50% 100%;animation:dn-breathe 3.2s ease-in-out infinite}
 .d-tail{transform-origin:96% 62%;animation:dn-tail 2.6s ease-in-out infinite}
-.d-head{transform-origin:18% 80%;animation:dn-headidle 3.2s ease-in-out infinite}
+.d-head{transform-origin:34% 94%;animation:dn-headidle 3.2s ease-in-out infinite}
 .d-jaw{transform-origin:6% 26%}
 .d-arm{transform-origin:6% 45%}
 .d-leg{transform-origin:50% 0}
@@ -123,9 +124,9 @@
 @keyframes dn-shake{0%,100%{transform:rotate(0)}15%,55%{transform:rotate(-9deg)}35%,75%{transform:rotate(9deg)}}
 
 /* ---------- FX ---------- */
-.fx-food{position:absolute;left:73%;bottom:34%;width:18%;height:auto;display:none;transform-origin:50% 100%;transform:scale(var(--fs,1));transition:transform .2s ease-out}
+.fx-food{position:absolute;left:76%;bottom:46%;width:18%;height:auto;display:none;transform-origin:50% 100%;transform:scale(var(--fs,1));transition:transform .2s ease-out}
 .m-eat .fx-food{display:block}
-.fx-roar{position:absolute;left:78%;top:2%;width:34%;height:auto;pointer-events:none}
+.fx-roar{position:absolute;left:84%;top:8%;width:34%;height:auto;pointer-events:none}
 .fx-roar .rw{opacity:0}
 .dino-mascot.m-roar .rw{animation:dn-rwave .85s ease-out both}
 .dino-mascot.m-roar .rw1{animation-delay:.4s}.dino-mascot.m-roar .rw2{animation-delay:.52s}.dino-mascot.m-roar .rw3{animation-delay:.64s}
@@ -179,3 +180,17 @@
   .p-roar .d-jaw{transform:rotate(40deg)!important}
   .p-eat .d-jaw{transform:rotate(20deg)!important}
 }
+
+/* ---------- egg hunt (Jugar) ---------- */
+.stage.playing>.scene,.stage.playing>.mascot,.stage.playing>.bubble,.stage.playing>.hud,.stage.playing>.objects,.stage.playing>.choices{display:none}
+.egg-hunt{position:absolute;inset:0;z-index:4;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.egg-hunt canvas{display:block;width:100%;height:100%}
+.eh-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.eh-error{position:static;width:auto;height:auto;clip-path:none;padding:80px 24px;text-align:center;font-family:'Fredoka',sans-serif;font-size:20px}
+.eh-pad{position:absolute;bottom:12px;display:flex;gap:12px}
+.eh-walk{left:12px}.eh-jumpbox{right:12px}
+.eh-pad button{width:68px;height:68px;border-radius:50%;border:3px solid var(--ink);background:var(--paper);color:var(--ink);font-size:26px;cursor:pointer;box-shadow:4px 4px 0 var(--ink);touch-action:none}
+.eh-jumpbox button{background:var(--sun);width:80px;height:80px}
+.eh-pad button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.egg-hunt.won .eh-pad{display:none}
+@media(min-width:700px){.stage.playing{height:520px}}
