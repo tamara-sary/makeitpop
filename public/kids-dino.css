@@ -194,3 +194,28 @@
 .eh-pad button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
 .egg-hunt.won .eh-pad{display:none}
 @media(min-width:700px){.stage.playing{height:520px}}
+
+/* ---------- Calentamiento: step dots, tap-me, think pose, quest reveal ---------- */
+.steps{display:flex;align-items:center;gap:8px}
+.step-dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--ink);background:#fff;transition:background .25s,transform .25s}
+.step-dot.now{transform:scale(1.2);box-shadow:2px 2px 0 var(--ink)}
+.step-dot.done{background:var(--sun)}
+.steps[hidden]{display:none}
+.dino-mascot.tap-me{cursor:pointer}
+.dino-mascot.tap-me .dino-wrap::before{content:'';position:absolute;inset:6% 4% 2%;border:4px dashed var(--ink);border-radius:46%;pointer-events:none;animation:dn-tapme 1s ease-in-out infinite}
+@keyframes dn-tapme{0%,100%{transform:scale(1);opacity:.35}50%{transform:scale(1.08);opacity:1}}
+.has-scene .choice.done::after{content:'\2713';display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--mint);border:2px solid var(--ink);font-size:12px;font-weight:700;margin-left:2px}
+/* think pose: head tilts side to side, arm up to the chin, eyes half closed */
+.p-think .d-head{animation:dn-think 2.6s ease-in-out both}
+.p-think .d-arm{transform:rotate(-44deg)}
+.p-think .d-lid{animation:none;transform:scaleY(.55)}
+.p-think .d-tail{animation:dn-tail .6s ease-in-out infinite}
+@keyframes dn-think{0%{transform:rotate(0)}18%,42%{transform:rotate(11deg)}58%,82%{transform:rotate(-11deg)}100%{transform:rotate(0)}}
+.qmark{position:absolute;left:62%;top:-6%;z-index:9;font-family:'Fredoka',sans-serif;font-weight:700;font-size:30px;line-height:1;background:var(--sun);border:3px solid var(--ink);border-radius:50%;width:44px;height:44px;display:grid;place-items:center;box-shadow:3px 3px 0 var(--ink);pointer-events:none;animation:dn-qmark 2.7s ease-out both}
+@keyframes dn-qmark{0%{opacity:0;transform:scale(.3) rotate(-14deg)}15%{opacity:1;transform:scale(1.2) rotate(8deg)}28%,85%{opacity:1;transform:scale(1) rotate(-6deg)}100%{opacity:0;transform:scale(1) translateY(-10px)}}
+.has-scene .obj.drop{animation:dn-drop .55s cubic-bezier(.3,1.6,.5,1) both}
+.has-scene .obj.drop:nth-child(2){animation-delay:.15s}
+@keyframes dn-drop{0%{opacity:0;transform:translateY(-70px) scale(.7)}60%{opacity:1;transform:translateY(6px) scale(1.06,.94)}100%{opacity:1;transform:none}}
+.has-scene .obj.wobble{animation:dn-wobble .9s ease-in-out 2}
+@keyframes dn-wobble{0%,100%{transform:rotate(0)}20%{transform:rotate(-9deg) scale(1.1)}40%{transform:rotate(8deg) scale(1.1)}60%{transform:rotate(-5deg)}80%{transform:rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){.dino-mascot.tap-me .dino-wrap::before,.qmark,.has-scene .obj.drop,.has-scene .obj.wobble{animation:none}.qmark{opacity:1}.p-think .d-head{transform:rotate(8deg)}}

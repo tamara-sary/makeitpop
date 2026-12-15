@@ -392,6 +392,7 @@
 
   function actWave() { setPose('wave', 1900); sfx.chime(0); return wait(1950); }
   function actHappy() { setPose('happy', 1300); sfx.chime(0); later(function () { sfx.chime(.1); }, 600); puff(5, 'dust'); return wait(1350); }
+  function actThink() { setPose('think', 2700); sfx.pop(); return wait(2750); }
   function actShake() { setPose('shake', 800); sfx.oops(); return wait(850); }
 
   /* ---- long demonstration (Hablar step: perform the action ~10s, then ask) ---- */
@@ -453,7 +454,7 @@
   window.DinoGame = {
     get active() { return DG.active; },
     mount: mount, unmount: unmount, act: act, walkTo: walkTo, walkInFrom: walkInFrom,
-    wave: actWave, happy: actHappy, shake: actShake, demo: demo,
+    wave: actWave, happy: actHappy, think: actThink, shake: actShake, demo: demo,
     setFace: function (r) { setFace(r); },
     center: function () { return walkTo(sw() / 2); },
     reset: function () { clearTimers(); setPose('', 0); mascot.classList.remove('m-eat', 'm-roar', 'm-hide'); },
