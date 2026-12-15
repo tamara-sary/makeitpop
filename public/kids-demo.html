@@ -155,6 +155,19 @@
     </form>
   </section>
 
+  <!-- INTRO (dino lesson) -->
+  <section id="intro" class="wrap intro" hidden>
+    <span class="intro-kicker">LESSON 1 · DINOSAURS</span>
+    <h1>Dino Egg Hunt</h1>
+    <img src="/dino-side.svg" alt="" class="intro-dino">
+    <p class="intro-sub">20 minutes · 4 moves. Your child will say <b>dino, egg, rock</b> and <b>walk, eat, roar</b>.</p>
+    <div class="intro-note"><b>Para los padres:</b> siéntate con tu hijo y repite las palabras en voz alta con él. Al final, pídele que las diga solo. ¡No importa si se equivoca!</div>
+    <div class="intro-actions">
+      <button type="button" class="btn ghost" id="intro-back">← Atrás</button>
+      <button type="button" class="btn" id="intro-start">Start ▶</button>
+    </div>
+  </section>
+
   <!-- GAME -->
   <section id="game" class="wrap" hidden>
     <div class="game-top">
@@ -165,6 +178,7 @@
         <span class="move-chip" data-m="1">2 Descubrir</span>
         <span class="move-chip" data-m="2">3 Jugar</span>
         <span class="move-chip" data-m="3">4 Hablar</span>
+        <span class="move-chip" data-m="4">5 Resumen</span>
       </div>
     </div>
 
@@ -178,6 +192,7 @@
       <div class="choices" id="choices"></div>
     </div>
 
+    <div class="panel-summary" id="summary" hidden></div>
     <div class="hint-bar" id="hint"></div>
     <div class="controls" id="controls"></div>
     <div id="done"></div>
@@ -186,14 +201,15 @@
 
 <footer><div class="wrap">Make it happen · kids — lección interactiva de prueba (voz ElevenLabs).</div></footer>
 
+<script src="/kids-icons.js"></script>
 <script src="/kids-dino.js"></script>
 <script src="/kids-egg-hunt.js"></script>
 <script>
   // ================= interest bank =================
   const BANK = {
     dinosaurios:{ mascot:'🦕', name:'Dino', theme:'The Dino Egg Hunt', hero:'A baby dinosaur lost its egg. You are the explorer who finds it!', adj:'green', bg:'#eaf6e8',
-      objects:[['dino','<img src="/dino-icon.svg" alt="" style="height:52px">'],['egg','🥚'],['rock','🪨'],['tree','🌳'],['tail','🐊']],
-      actions:[['eating','🍴'],['walking','🚶'],['roaring','🦁'],['jumping','🤸'],['hiding','🙈']] },
+      objects:[['dino',KidIcons.get('dino',46)],['egg',KidIcons.get('egg',46)],['rock',KidIcons.get('rock',46)]],
+      actions:[['walking',KidIcons.get('walk',26)],['eating',KidIcons.get('eat',26)],['roaring',KidIcons.get('roar',26)]] },
     futbol:{ mascot:'⚽', name:'Balón', theme:'The Big Match', hero:'The final match. You are the striker who scores the winning goal!', adj:'fast', bg:'#e8f3ec',
       objects:[['ball','⚽'],['goal','🥅'],['team','👕'],['boots','👟'],['pitch','🌱']],
       actions:[['kicking','🦵'],['running','🏃'],['scoring','🎯'],['passing','👐'],['jumping','🤸']] },
@@ -227,7 +243,7 @@
   const voiceAudio = new Audio();
   function say(text){
     // ElevenLabs stock voice via our serverless proxy; fall back to browser TTS.
-    const clean = text.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}\u{FE0F}\u{200D}]/gu, '').trim();
+    const clean = text.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}\u{FE0F}\u{200D}]/gu, '').replace(/\b[A-Z]{2,}\b/g, m => m.toLowerCase()).trim();
     if (!clean) return;
     voiceAudio.src = TTS_BASE + '/api/tts?text=' + encodeURIComponent(clean) + '&v=2';
     voiceAudio.play().catch(() => {
@@ -260,10 +276,10 @@
   function pointOff(){ mascot.classList.remove('point'); }
 
   function celebrate(){
-    const em = ['🎉','⭐','✨','🎊','💫','🥳'];
+    const em = window.KidIcons ? ['star','spark','dot','star','spark'].map(n => KidIcons.get(n, 30)) : ['*'];
     for (let i=0;i<14;i++){
       const s = document.createElement('span'); s.className='confetti';
-      s.textContent = em[Math.floor(Math.random()*em.length)];
+      s.innerHTML = em[Math.floor(Math.random()*em.length)];
       s.style.left = (10 + Math.random()*80) + '%';
       s.style.animationDelay = (Math.random()*0.4) + 's';
       stage.appendChild(s); setTimeout(()=>s.remove(), 1500);
@@ -287,122 +303,11 @@
 
   // ================= stages =================
   // Dinosaur world: Dino walks in, says hello, then the child plays with him (every button = a real action)
-  // ---- Calentamiento (dino): 3 steps, each ends only when the child does something. No timers decide for them. ----
-  // 1 Say hi (tap Dino -> he roars back)  2 Move like a dino (walk / eat / roar)  3 The quest (egg + rock, Dino lost his egg)
-  let wuTok = 0;
-  const WU_SENTENCE = {
-    walking: 'Walk! Walk! The dino is walking.',
-    eating:  'Eat! Eat! The dino is eating.',
-    roaring: 'Roar! Roar! The dino is roaring.'
-  };
-  const WU_LABEL = { walking:'Walk', eating:'Eat', roaring:'Roar' };
+  // dino lesson lives in /kids-lesson.js (DinoLesson); these two are kept for the non-dino themes
   const stepsEl = $('steps');
-  function showSteps(cur, total){
-    stepsEl.hidden = false;
-    stepsEl.innerHTML = Array.from({length: total}, (_, i) => `<span class="step-dot${i < cur ? ' done' : ''}${i === cur ? ' now' : ''}"></span>`).join('');
-    stepsEl.setAttribute('aria-label', 'Paso ' + (cur + 1) + ' de ' + total);
-  }
-  function hideSteps(){ wuTok++; stepsEl.hidden = true; mascot.classList.remove('tap-me'); mascot.onclick = null; }
-  // speak and resolve when the Josh clip ends (or after a generous estimate if audio is unavailable)
-  function sayWait(text){
-    speak(text);
-    return new Promise(res => {
-      let fin = false; const done = () => { if (fin) return; fin = true; voiceAudio.onended = voiceAudio.onerror = null; res(); };
-      voiceAudio.onended = done; voiceAudio.onerror = done;
-      setTimeout(done, Math.min(9000, 1500 + text.length * 90));
-    });
-  }
-  function stageWarmupDino(){
-    const tok = ++wuTok, live = () => tok === wuTok;
-    const nap = ms => new Promise(r => setTimeout(r, ms));
-    const nextBtn = (label, fn) => { controls.innerHTML = `<button class="btn" id="go">${label}</button>`; $('go').onclick = fn; };
-    setMove(0); setHint(''); hideBubble(); controls.innerHTML = '';
-    objectsEl.innerHTML = ''; choicesEl.innerHTML = '';
-    DinoGame.reset(); DinoGame.center();
-
-    // ---------- step 1: say hi ----------
-    async function step1(){
-      showSteps(0, 3);
-      setHint('Paso 1 de 3 · Saludad a Dino. Cuando el niño le toque, Dino ruge de vuelta.');
-      DinoGame.walkInFrom('left');
-      await nap(1500); if (!live()) return;
-      DinoGame.wave();
-      speak("Hello! It's English time! Say hi to Dino!"); // the child may tap Dino as soon as he waves
-      setHint('Toca a Dino para saludarle 👆');
-      mascot.classList.add('tap-me');
-      mascot.onclick = async () => {
-        mascot.onclick = null; mascot.classList.remove('tap-me');
-        DinoGame.unlock();
-        DinoGame.act('roaring');
-        await nap(1900); if (!live()) return;
-        DinoGame.happy(); showSteps(1, 3); // dot 1 fills
-        setHint('¡Dino ha rugido! Ya os conocéis.');
-        nextBtn('Seguir →', step2);
-      };
-    }
-
-    // ---------- step 2: move like a dino ----------
-    function step2(){
-      if (!live()) return;
-      controls.innerHTML = ''; hideBubble();
-      showSteps(1, 3);
-      const verbs = G.verbs.filter(([v]) => WU_SENTENCE[v]);
-      const tried = new Set();
-      choicesEl.innerHTML = verbs.map(([v,e]) => `<button type="button" class="choice" data-v="${v}"><span class="ico" aria-hidden="true">${e}</span>${WU_LABEL[v]}</button>`).join('');
-      speakSilent('Move like a dino!'); say('Move like a dino!');
-      setHint('Paso 2 de 3 · Tocad cada botón y moveos como Dino 🦖');
-      [...choicesEl.children].forEach(el => el.onclick = () => {
-        const v = el.dataset.v;
-        DinoGame.unlock(); speak(WU_SENTENCE[v]); DinoGame.act(v);
-        choicesEl.classList.add('locked');
-        const p = v === 'walking' ? 2100 : v === 'eating' ? 2900 : 1900;
-        setTimeout(() => {
-          if (!live()) return;
-          choicesEl.classList.remove('locked');
-          el.classList.add('done'); tried.add(v);
-          if (tried.size === verbs.length && !$('go')){
-            DinoGame.happy(); showSteps(2, 3);
-            setHint('¡Muy bien! Los tres movimientos hechos.');
-            nextBtn('Seguir →', step3);
-          }
-        }, p);
-      });
-    }
-
-    // ---------- step 3: the quest ----------
-    async function step3(){
-      if (!live()) return;
-      controls.innerHTML = ''; choicesEl.innerHTML = ''; choicesEl.classList.remove('locked');
-      showSteps(2, 3);
-      setHint('Paso 3 de 3 · Mirad lo que ha encontrado Dino…');
-      const pick = w => G.nouns.find(([n]) => n === w) || [w, w === 'egg' ? '🥚' : '🪨'];
-      const quest = [pick('egg'), pick('rock')];
-      objectsEl.innerHTML = quest.map(([w,e]) => `<div class="obj drop" data-w="${w}"><span>${e}</span><span class="lbl">${w}</span></div>`).join('');
-      const [eggEl, rockEl] = [...objectsEl.children];
-      DinoGame.center(); await nap(700); if (!live()) return;
-      DinoGame.wave(); await sayWait('This is Dino.'); if (!live()) return;
-      await DinoGame.walkTo(centerOf(eggEl)); if (!live()) return;
-      eggEl.classList.add('hot', 'wobble'); DinoGame.pop();
-      await sayWait('Look! An EGG!'); if (!live()) return;
-      eggEl.classList.remove('hot', 'wobble');
-      await DinoGame.walkTo(centerOf(rockEl)); if (!live()) return;
-      rockEl.classList.add('hot', 'wobble'); DinoGame.pop();
-      await sayWait('And a ROCK!'); if (!live()) return;
-      rockEl.classList.remove('hot', 'wobble');
-      await DinoGame.center(); if (!live()) return;
-      const q = document.createElement('i'); q.className = 'qmark'; q.textContent = '?'; mascot.appendChild(q); setTimeout(() => q.remove(), 2800);
-      DinoGame.think();
-      await sayWait('Dino lost his egg.'); if (!live()) return;
-      await sayWait('Can you help him find it?'); if (!live()) return;
-      setHint('Dino ha perdido su huevo. ¡Vamos a aprender las palabras para ayudarle!');
-      nextBtn('¡Empezar! →', () => { showSteps(3, 3); setTimeout(stageDiscover, 350); });
-    }
-
-    step1();
-  }
+  function hideSteps(){ stepsEl.hidden = true; }
 
   function stageWarmup(){
-    if (G.dino) return stageWarmupDino();
     setMove(0); setHint(''); hideBubble();
     objectsEl.innerHTML = ''; choicesEl.innerHTML = '';
     const b = G.bank;
@@ -413,7 +318,6 @@
   }
 
   function stageDiscover(){
-    hideSteps(); DinoGame.reset && G.dino && DinoGame.reset();
     setMove(1); setHint(''); controls.innerHTML=''; choicesEl.innerHTML='';
     objectsEl.innerHTML = G.nouns.map(([w,e]) => `<div class="obj" data-w="${w}"><span>${e}</span><span class="lbl">${w}</span></div>`).join('');
     const els = [...objectsEl.children];
@@ -591,7 +495,7 @@
     };
     G.dino = (interest === 'dinosaurios') && !!window.DinoGame;
     if (G.dino) {
-      DinoGame.mount(stage, mascot);   // vector Dino + nature scene
+      if (!DinoGame.active) DinoGame.mount(stage, mascot);   // vector Dino + nature scene
     } else {
       mascot.textContent = b.mascot;
       stage.style.background = b.bg;
@@ -604,7 +508,8 @@
     $('onboarding').hidden = true;
     $('game').hidden = false;
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    if (playOnly && G.dino) stagePlay(); else stageWarmup();
+    if (G.dino) { DinoLesson.intro(playOnly ? 5 : 0); }
+    else if (playOnly) stagePlay(); else stageWarmup();
   });
 
   // Shortcut to try the game on its own: /kids-demo.html?move=play
@@ -613,5 +518,6 @@
     $('onb-form').requestSubmit();
   }
 </script>
+<script src="/kids-lesson.js"></script>
 </body>
 </html>

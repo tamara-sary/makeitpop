@@ -270,7 +270,7 @@
     var t = stage.querySelector('.sfx-toggle');
     if (t) {
       t.hidden = false;
-      var paint = function () { t.textContent = sfx.muted() ? '🔇' : '🔊'; t.setAttribute('aria-pressed', sfx.muted() ? 'true' : 'false'); t.setAttribute('aria-label', sfx.muted() ? 'Activar sonidos' : 'Silenciar sonidos'); };
+      var paint = function () { t.innerHTML = window.KidIcons ? KidIcons.get(sfx.muted() ? 'soundOff' : 'soundOn', 24) : ''; t.setAttribute('aria-pressed', sfx.muted() ? 'true' : 'false'); t.setAttribute('aria-label', sfx.muted() ? 'Activar sonidos' : 'Silenciar sonidos'); };
       t.onclick = function () { sfx.setMuted(!sfx.muted()); paint(); if (!sfx.muted()) sfx.pop(); };
       paint();
     }

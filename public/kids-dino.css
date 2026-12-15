@@ -219,3 +219,77 @@
 .has-scene .obj.wobble{animation:dn-wobble .9s ease-in-out 2}
 @keyframes dn-wobble{0%,100%{transform:rotate(0)}20%{transform:rotate(-9deg) scale(1.1)}40%{transform:rotate(8deg) scale(1.1)}60%{transform:rotate(-5deg)}80%{transform:rotate(4deg)}}
 @media (prefers-reduced-motion:reduce){.dino-mascot.tap-me .dino-wrap::before,.qmark,.has-scene .obj.drop,.has-scene .obj.wobble{animation:none}.qmark{opacity:1}.p-think .d-head{transform:rotate(8deg)}}
+
+/* ---------- flat icons ---------- */
+.ki{display:block;overflow:visible}
+.has-scene .choice .ico,.choice .ico{display:inline-grid;place-items:center;line-height:0}
+.obj>span:first-child{display:grid;place-items:center;line-height:0}
+.confetti{line-height:0}
+.sfx-toggle .ki{margin:auto}
+
+/* ---------- intro ---------- */
+.intro{max-width:520px;margin:0 auto;padding:40px 16px 56px;display:grid;justify-items:center;gap:16px;text-align:center}
+.intro[hidden]{display:none}
+.intro-kicker{font-family:'Fredoka',sans-serif;font-weight:600;font-size:13px;letter-spacing:.18em;color:var(--muted)}
+.intro h1{font-family:'Fredoka',sans-serif;font-weight:700;font-size:clamp(34px,7vw,48px);line-height:1;margin:0}
+.intro-dino{height:170px;width:auto;animation:dn-introbob 1.6s ease-in-out infinite}
+@keyframes dn-introbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.intro-sub{font-size:18px;color:var(--muted);margin:0}
+.intro-sub b{color:var(--ink)}
+.intro-note{background:var(--paper);border:var(--border);border-radius:16px;box-shadow:6px 6px 0 var(--ink);padding:14px 18px;text-align:left;font-size:15px;color:var(--muted)}
+.intro-note b{color:var(--ink)}
+.intro-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+
+/* ---------- navigation: back button, clickable chips and dots ---------- */
+.navrow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;width:100%}
+.navrow-r{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+.controls:has(.navrow){display:block}
+.move-chip.can{cursor:pointer;color:var(--ink)}
+.move-chip.can:hover{background:var(--sun)}
+.move-chip.on,.move-chip.on.can{color:var(--paper)}
+.move-chip.on.can:hover{background:var(--ink)}
+.move-chip[aria-disabled=true]{opacity:.55}
+button.step-dot{padding:0;cursor:default}
+button.step-dot.can{cursor:pointer}
+button.step-dot:disabled{opacity:.55}
+
+/* ---------- action buttons: disabled / current / done ---------- */
+.has-scene .choice:disabled{opacity:.7;cursor:default;box-shadow:3px 3px 0 var(--ink);transform:none}
+.has-scene .choice.cur{background:var(--sun);transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.has-scene .choice.tag{cursor:default}
+.has-scene .choice.big{min-width:96px;min-height:84px;flex:0 1 112px;padding:8px}
+.has-scene .choice.big.bad{background:var(--coral)}
+.bubble.tappable{cursor:pointer}
+
+/* ---------- "Your turn!" cue ---------- */
+.turn{position:absolute;right:12px;top:58px;z-index:9;display:flex;align-items:center;gap:8px;background:var(--sun);border:3px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink);padding:6px 14px 6px 8px;font-family:'Fredoka',sans-serif;font-size:20px;animation:dn-turn .5s cubic-bezier(.3,1.6,.5,1) both}
+.turn.big{right:24px;top:46%;bottom:auto;transform:translateY(-50%);flex-direction:column;gap:2px;padding:12px 24px 10px;font-size:24px;animation:dn-turnbig 1.4s ease-in-out infinite}
+@keyframes dn-turn{0%{opacity:0;transform:scale(.6) rotate(-6deg)}100%{opacity:1;transform:none}}
+@keyframes dn-turnbig{0%,100%{transform:translateY(-50%) scale(1)}50%{transform:translateY(-50%) scale(1.06)}}
+.obj.said{background:#e7faf1}
+
+/* ---------- summary flashcards ---------- */
+.panel-summary{border:var(--border);border-radius:20px;background:var(--paper);box-shadow:8px 8px 0 var(--ink);padding:22px 18px 26px}
+.panel-summary[hidden]{display:none}
+.sum-title{font-family:'Fredoka',sans-serif;font-size:26px;text-align:center;margin:0 0 18px}
+.flash-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:620px;margin:0 auto}
+.flash{position:relative;aspect-ratio:1/1;padding:0;border:0;background:none;perspective:700px;cursor:pointer}
+.flash .face{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:6px;border:var(--border);border-radius:16px;box-shadow:4px 4px 0 var(--ink);backface-visibility:hidden;transition:transform .45s cubic-bezier(.3,1.2,.5,1);font-family:'Fredoka',sans-serif}
+.flash .front{background:var(--paper)}
+.flash .front em{font-style:normal;font-size:12px;color:var(--muted)}
+.flash .back{background:var(--sun);transform:rotateY(180deg)}
+.flash .back b{font-size:28px}
+.flash .back i{font-style:normal;font-size:14px;color:var(--muted)}
+.flash.flipped .front{transform:rotateY(-180deg)}
+.flash.flipped .back{transform:rotateY(0)}
+@media(max-width:420px){.flash-grid{gap:10px}.flash .back b{font-size:22px}}
+
+/* ---------- celebration ---------- */
+.end-card{text-align:center}
+.end-ic{display:grid;place-items:center;margin-bottom:6px}
+.end-words{margin:6px 0 14px;font-size:17px}
+.tease{display:inline-flex;align-items:center;gap:8px;background:var(--sun);border:var(--border);border-radius:14px;box-shadow:3px 3px 0 var(--ink);padding:10px 16px;font-family:'Fredoka',sans-serif;font-weight:600;font-size:19px}
+.end-card .parent{margin-top:18px;text-align:left;color:var(--muted);font-size:15px}
+.end-card .parent b{color:var(--ink)}
+
+@media (prefers-reduced-motion:reduce){.intro-dino,.turn,.turn.big{animation:none}.flash .face{transition:none}}
