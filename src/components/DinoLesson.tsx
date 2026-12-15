@@ -21,9 +21,9 @@ const STEPS: Record<MoveId, string[]> = {
 
 const NARRATION: Record<MoveId, string[]> = {
   warmup: [
-    "Hello! It's English time! Say hi to Dino!",
-    "Let's move like a dino! Walk! Walk! Roar! Eat! Eat!",
-    "This is Dino. Look — an egg! And a rock! Dino lost his egg. Can you help him find it?",
+    "Hello! I'm Dino! Say hi to me!",
+    "Move like a dino! Walk! Roar! Eat!",
+    "Look — an egg! And a rock! Dino lost his egg. Can you help him find it?",
   ],
   discover: [
     'Dino! Say it with me — dino! Dino! Dino!',
@@ -169,36 +169,162 @@ function Done({ onRestart }: { onRestart: () => void }) {
 }
 
 function WarmUp({ stepIdx, onNext }: { stepIdx: number; onNext: () => void }) {
+  const [pose, setPose] = useState<'idle' | 'walk' | 'roar' | 'eat'>('idle')
+  const [leafVisible, setLeafVisible] = useState(false)
+  const [rawrVisible, setRawrVisible] = useState(false)
+  const [tprDone, setTprDone] = useState(new Set<string>())
+  const poseKey = useRef(0) // force re-mount of animated element
+
+  const triggerPose = (p: 'walk' | 'roar' | 'eat') => {
+    poseKey.current += 1
+    setPose('idle')
+    setLeafVisible(false)
+    setRawrVisible(false)
+    requestAnimationFrame(() => {
+      setPose(p)
+      if (p === 'eat') setLeafVisible(true)
+      if (p === 'roar') setRawrVisible(true)
+    })
+    setTprDone(prev => new Set([...prev, p]))
+    const duration = p === 'walk' ? 1600 : p === 'roar' ? 1800 : 1600
+    setTimeout(() => {
+      setPose('idle')
+      setLeafVisible(false)
+      setRawrVisible(false)
+    }, duration)
+  }
+
+  // Step 0 — Say hi
   if (stepIdx === 0) {
     return (
-      <div className="grid justify-items-center gap-4 text-center">
-        <img src="/dino-game/dino-side.svg" alt="Dino" className="h-40 animate-bounce" />
-        <button type="button" className="btn btn-sun" onClick={() => { speak('Roar!'); onNext() }}>Say hi! 👋</button>
-      </div>
-    )
-  }
-  if (stepIdx === 1) {
-    return (
-      <div className="grid gap-4 text-center">
-        <img src="/dino-game/dino-side.svg" alt="Dino" className="h-32 justify-self-center" />
-        <div className="grid grid-cols-3 gap-2">
-          <button type="button" className="btn btn-ghost" onClick={() => speak('Walk! Walk! The dino is walking!')}>🚶 Walk</button>
-          <button type="button" className="btn btn-ghost" onClick={() => speak('Roar! The dino is roaring!')}>🦖 Roar</button>
-          <button type="button" className="btn btn-ghost" onClick={() => speak('Eat! Eat! The dino is eating!')}>🍃 Eat</button>
+      <div className="grid justify-items-center gap-5 py-4 text-center">
+        <p className="font-display text-title-sm text-ink">Hello! I'm Dino! 👋</p>
+        <div className="relative">
+          <button
+            type="button"
+            aria-label="Tap Dino to say hi"
+            className={`block cursor-pointer rounded-2xl p-2 transition-transform active:scale-95 ${pose === 'roar' ? 'dino-roar' : 'animate-bounce'}`}
+            onClick={() => {
+              speak('Roar!')
+              triggerPose('roar')
+              setTimeout(onNext, 1400)
+            }}
+          >
+            <img src="/dino-game/dino-side.svg" alt="Dino" className="h-40 w-auto" />
+          </button>
+          {rawrVisible && (
+            <span
+              key={`rawr-${poseKey.current}`}
+              className="rawr-pop pointer-events-none absolute -top-6 left-1/2 -translate-x-1/2 font-display text-2xl text-ink"
+              style={{ whiteSpace: 'nowrap' }}
+            >
+              Roar! 🦖
+            </span>
+          )}
         </div>
-        <button type="button" className="btn btn-sun justify-self-center" onClick={onNext}>I did it! 💪</button>
+        <p className="text-body-sm text-muted">Tap Dino to say hi!</p>
       </div>
     )
   }
-  return (
-    <div className="grid justify-items-center gap-4 text-center">
-      <div className="flex items-end gap-3">
-        <img src="/dino-game/dino-side.svg" alt="Dino" className="h-24" />
-        <span className="text-4xl">🥚</span>
-        <span className="text-4xl">🪨</span>
+
+  // Step 1 — Move like a dino
+  if (stepIdx === 1) {
+    const actions = [
+      {
+        id: 'walk', label: '🚶 Walk',
+        lines: ['Walk!', 'Walk!', 'The dino is walking!'],
+        delays: [0, 650, 1300],
+      },
+      {
+        id: 'roar', label: '🦖 Roar',
+        lines: ['Roar!', 'Roar!', 'The dino is roaring!'],
+        delays: [0, 700, 1400],
+      },
+      {
+        id: 'eat', label: '🍃 Eat',
+        lines: ['Eat!', 'Eat!', 'The dino is eating!'],
+        delays: [0, 650, 1300],
+      },
+    ] as const
+
+    const dinoClass = pose === 'idle' ? '' : pose === 'walk' ? 'dino-walk' : pose === 'roar' ? 'dino-roar' : 'dino-eat'
+
+    return (
+      <div className="grid gap-5 text-center">
+        <p className="font-display text-title-sm text-ink">Move like a dino!</p>
+
+        {/* animated dino */}
+        <div className="relative mx-auto">
+          <img
+            key={`dino-${poseKey.current}-${pose}`}
+            src="/dino-game/dino-side.svg"
+            alt="Dino"
+            className={`h-32 w-auto ${dinoClass}`}
+          />
+          {/* leaf floats up during eat */}
+          {leafVisible && (
+            <span
+              key={`leaf-${poseKey.current}`}
+              className="leaf-rise pointer-events-none absolute bottom-6 right-0 text-4xl"
+            >
+              🍃
+            </span>
+          )}
+          {/* RAWR! during roar */}
+          {rawrVisible && (
+            <span
+              key={`rawr-${poseKey.current}`}
+              className="rawr-pop pointer-events-none absolute -top-4 left-1/2 -translate-x-1/2 font-display text-xl text-ink"
+              style={{ whiteSpace: 'nowrap' }}
+            >
+              Roar! 💥
+            </span>
+          )}
+        </div>
+
+        {/* action buttons */}
+        <div className="grid grid-cols-3 gap-2">
+          {actions.map(a => (
+            <button
+              key={a.id}
+              type="button"
+              className="btn btn-ghost"
+              style={{ background: tprDone.has(a.id) ? 'var(--color-sun)' : undefined }}
+              onClick={() => {
+                triggerPose(a.id as 'walk' | 'roar' | 'eat')
+                a.lines.forEach((line, i) => setTimeout(() => speak(line), a.delays[i]))
+              }}
+            >
+              {a.label}
+            </button>
+          ))}
+        </div>
+
+        <p className="text-body-sm text-muted">Tap each one, then copy with your body!</p>
+
+        {tprDone.size >= 1 && (
+          <button type="button" className="btn btn-sun justify-self-center" onClick={onNext}>
+            I did it! 💪
+          </button>
+        )}
       </div>
-      <p className="text-body">Dino lost his egg. Help him find it!</p>
-      <button type="button" className="btn btn-sun" onClick={onNext}>Let's go! 🚀</button>
+    )
+  }
+
+  // Step 2 — The quest hook
+  return (
+    <div className="grid justify-items-center gap-5 py-2 text-center">
+      <div className="flex items-end gap-4">
+        <img src="/dino-game/dino-side.svg" alt="Dino" className="h-24 w-auto" />
+        <span className="text-5xl">🥚</span>
+        <span className="text-5xl">🪨</span>
+      </div>
+      <p className="text-body max-w-xs">
+        Dino lost his <strong>egg</strong>. Can you help him find it?
+      </p>
+      <button type="button" className="btn btn-sun" onClick={onNext}>
+        Let's go! 🚀
+      </button>
     </div>
   )
 }
