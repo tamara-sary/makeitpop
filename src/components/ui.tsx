@@ -26,6 +26,9 @@ export function Logo({ size = 34, animated = false }: { size?: number | string; 
 export function MenuBar() {
   const [profile] = useProfile()
   const { user } = useAuth()
+  const { pathname } = useLocation()
+  // kids lesson is full-screen: hide the menu bar entirely
+  if (pathname === '/dino-game') return null
   const link = ({ isActive }: { isActive: boolean }) =>
     'px-2 py-1 no-underline ' + (isActive ? 'bg-ink text-cream' : 'text-ink hover:bg-sun')
   return (
