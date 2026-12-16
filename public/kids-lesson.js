@@ -52,14 +52,38 @@
   // wait for one tap on the primary button
   function askTap(label) { return new Promise(function (res) { setControls({ label: label, fn: function () { setControls(null); res(); } }); }); }
 
-  function turnBadge(kind, big, keepBubble) {
-    if (!keepBubble) hideBubble();
-    var old = stage.querySelector('.turn'); if (old) old.remove();
-    var el = document.createElement('div'); el.className = 'turn' + (big ? ' big' : '');
-    el.innerHTML = ic(kind === 'mic' ? 'mic' : 'dino', big ? 64 : 34) + '<b>Your turn!</b>';
+  // Word card on the stage: the word, then "Your turn!" + the button INSIDE the same card (so it is obvious what to press)
+  function wordCard(o) {
+    clearTurn();
+    var el = document.createElement('div'); el.className = 'turn-card' + (o.big ? ' big' : '');
+    el.innerHTML =
+      '<div class="tc-top">' + (o.icon ? '<span class="tc-ic">' + ic(o.icon, 44) + '</span>' : '') + '<b class="tc-title">' + o.title + '</b>' + (o.prog ? '<em class="tc-prog">' + o.prog + '</em>' : '') + '</div>' +
+      '<div class="tc-turn">' + ic(o.kind === 'mic' ? 'mic' : 'dino', 24) + '<span>Your turn!</span></div>' +
+      '<button type="button" class="btn tc-btn">' + o.label + '</button>';
+    el.dataset.label = o.label;
     stage.appendChild(el); return el;
   }
-  function clearTurn() { var o = stage.querySelector('.turn'); if (o) o.remove(); }
+  function askOn(el) {
+    hideBubble(); el.classList.add('ready');
+    return new Promise(function (res) {
+      var b = el.querySelector('.tc-btn');
+      b.onclick = function () { el.remove(); res(); };
+      try { b.focus({ preventScroll: true }); } catch (e) {}
+    });
+  }
+  function clearTurn() { [].forEach.call(stage.querySelectorAll('.turn-card,.tap-label'), function (o) { o.remove(); }); }
+
+  // ---------- mission bar: the story thread + Dino's word bag ----------
+  var learned = {}, missionDone = false;
+  var BAG = ['dino', 'egg', 'rock'];
+  function renderMission(pop) {
+    var m = $('mission'); m.hidden = false;
+    m.classList.toggle('won', missionDone);
+    m.innerHTML = '<span class="m-ic">' + ic('egg', 26) + '</span><span class="m-txt">' + (missionDone ? '<b>¡Misión cumplida!</b> Dino tiene su huevo' : '<b>Misión:</b> encontrar el huevo de Dino') + '</span>' +
+      '<span class="bag" aria-label="Palabras de Dino">' + BAG.map(function (w) {
+        return '<i class="slot' + (learned[w] ? ' got' : '') + (pop === w ? ' pop' : '') + '" title="' + w + '">' + ic(w, 24) + '</i>';
+      }).join('') + '</span>';
+  }
 
   // ---------- chrome: chips + step dots ----------
   function drawChrome() {
@@ -106,6 +130,7 @@
     tok++; cur = i; maxIdx = Math.max(maxIdx, i);
     $('intro').hidden = true; $('onboarding').hidden = true; $('game').hidden = false;
     cleanup(); drawChrome();
+    if (i < 2) $('mission').hidden = true; // the story starts when Dino loses his egg (quest)
     DinoGame.unlock();
     SCREEN[SCREENS[i][0]](tok);
   }
@@ -139,8 +164,10 @@
     speak("Hello! It's English time! Say hi to Dino!");
     setHint('Toca a Dino para saludarle');
     mascot.classList.add('tap-me');
+    var lab = document.createElement('div'); lab.className = 'tap-label';
+    lab.innerHTML = ic('tap', 26) + '<b>Tap to say hi!</b>'; stage.appendChild(lab);
     mascot.onclick = async function () {
-      mascot.onclick = null; mascot.classList.remove('tap-me');
+      mascot.onclick = null; mascot.classList.remove('tap-me'); lab.remove();
       DinoGame.act('roaring');
       await nap(1900); if (!live(t)) return;
       DinoGame.happy();
@@ -149,40 +176,41 @@
     };
   };
 
-  // ① Warm-up 2 — Walk / Eat / Roar like a dino: Josh says it, Dino does it, "Your turn!", child copies
+  // ① Warm-up 2 — one verb at a time: the word appears, Josh says it, Dino does it, "Your turn!", child copies, taps ¡Lo hice!
   SCREEN.move = async function (t) {
     setControls(null);
-    setHint('Paso 2 de 3 · Dino lo hace primero. Luego es el turno de tu hijo: que lo copie con el cuerpo.');
-    choicesEl.innerHTML = VERBS.map(function (v) {
-      return '<button type="button" class="choice" data-v="' + v[0] + '">' + ico(v[2]) + v[1] + '</button>';
-    }).join('');
-    var btns = [].slice.call(choicesEl.children);
-    btns.forEach(function (b) { b.disabled = true; });
+    var tips = { walking: 'caminad como Dino', eating: 'comed como Dino', roaring: 'rugid como Dino' };
     for (var i = 0; i < VERBS.length; i++) {
-      var v = VERBS[i], b = btns[i];
-      btns.forEach(function (x) { x.classList.remove('cur'); }); b.classList.add('cur');
-      clearTurn();
+      var v = VERBS[i];
+      setHint('Paso 2 de 3 · Mira lo que hace Dino (' + (i + 1) + ' de 3)');
+      var card = wordCard({ icon: v[2], title: v[1], kind: 'body', label: '¡Lo hice!', prog: (i + 1) + '/3' });
       await Promise.all([sayWait(v[1] + ' like a dino!'), DinoGame.act(v[0])]); if (!live(t)) return;
       await sayWait('Your turn!'); if (!live(t)) return;
-      turnBadge('dino');
-      setHint('Tu turno: ' + { walking: 'caminad como Dino', eating: 'comed como Dino', roaring: 'rugid como Dino' }[v[0]] + ' · cuando acabéis, tocad “¡Lo hice!”');
-      await askTap('¡Lo hice!'); if (!live(t)) return;
-      clearTurn(); b.classList.remove('cur'); b.classList.add('done'); DinoGame.chime(0);
+      setHint('Tu turno: ' + tips[v[0]] + ' · cuando acabéis, tocad “¡Lo hice!”');
+      await askOn(card); if (!live(t)) return;
+      DinoGame.chime(0);
     }
     DinoGame.happy();
-    btns.forEach(function (x) { x.disabled = false; x.onclick = function () { speak(x.textContent.trim() + ' like a dino!'); DinoGame.act(x.dataset.v); }; });
-    setHint('¡Muy bien! Los tres movimientos hechos. Podéis tocar los botones para repetir.');
+    choicesEl.innerHTML = VERBS.map(function (v) { return '<button type="button" class="choice" data-v="' + v[0] + '">' + ico(v[2]) + v[1] + '</button>'; }).join('');
+    [].forEach.call(choicesEl.children, function (x) { x.onclick = function () { speak(x.textContent.trim() + ' like a dino!'); DinoGame.act(x.dataset.v); }; });
+    speak('Now you can do them all!');
+    setHint('¡Muy bien! Tocad cualquier botón para ver a Dino otra vez.');
     setControls({ label: 'Seguir →', fn: next });
   };
 
-  // ① Warm-up 3 — the quest: egg + rock, Dino lost his egg
+  // ① Warm-up 3 — the quest: egg + rock (tap to hear), Dino lost his egg and only speaks English
   SCREEN.quest = async function (t) {
     setControls(null);
+    renderMission();
     setHint('Paso 3 de 3 · Mirad lo que ha encontrado Dino…');
     objectsEl.innerHTML = [NOUNS[1], NOUNS[2]].map(function (n) {
-      return '<div class="obj drop" data-w="' + n[0] + '"><span>' + ic(n[0], 46) + '</span><span class="lbl">' + n[1] + '</span></div>';
+      return '<div class="obj drop" data-w="' + n[0] + '" role="button" tabindex="0" aria-label="' + n[1] + '"><span>' + ic(n[0], 46) + '</span><span class="lbl">' + n[1] + '</span></div>';
     }).join('');
     var eggEl = objectsEl.children[0], rockEl = objectsEl.children[1];
+    [eggEl, rockEl].forEach(function (el) {
+      var tap = function () { el.classList.add('tapped'); setTimeout(function () { el.classList.remove('tapped'); }, 300); say(el.dataset.w); };
+      el.onclick = tap; el.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(); } };
+    });
     await DinoGame.center(); await nap(500); if (!live(t)) return;
     DinoGame.wave(); await sayWait('This is Dino.'); if (!live(t)) return;
     await DinoGame.walkTo(centerOf(eggEl)); if (!live(t)) return;
@@ -198,14 +226,16 @@
     DinoGame.think();
     await sayWait('Dino lost his egg.'); if (!live(t)) return;
     await sayWait('Can you help him find it?'); if (!live(t)) return;
-    setHint('Dino ha perdido su huevo. ¡Vamos a aprender las palabras para ayudarle!');
-    setControls({ label: '¡Empezar! →', fn: next });
+    await sayWait('But Dino only speaks English. Let\'s learn his words!'); if (!live(t)) return;
+    setHint('Dino ha perdido su huevo y solo habla inglés. Tocad el huevo y la piedra para oírlos, y seguid para aprender las palabras de Dino.');
+    setControls({ label: 'Ayuda a Dino a encontrar su huevo →', fn: next });
   };
 
   // ② Discover 1 — meet the three words
   SCREEN.tour = async function (t) {
-    setControls(null);
+    setControls(null); renderMission();
     setHint('Dino os presenta las tres palabras.');
+    await sayWait('These are the words Dino knows!'); if (!live(t)) return;
     objectsEl.innerHTML = NOUNS.map(function (n) {
       return '<div class="obj" data-w="' + n[0] + '" role="button" tabindex="0" aria-label="' + n[1] + '"><span>' + ic(n[0], 46) + '</span><span class="lbl">' + n[1] + '</span></div>';
     }).join('');
@@ -228,7 +258,7 @@
 
   // ② Discover 2 — "Where is the egg?" — tap the right picture
   SCREEN.quiz = async function (t) {
-    setControls(null);
+    setControls(null); renderMission();
     var order = [['dino', 'Where is the dino?'], ['egg', 'Where is the egg?'], ['rock', 'Show me the rock!']];
     var wrong = 0;
     for (var r = 0; r < order.length; r++) {
@@ -248,19 +278,20 @@
         });
       });
       if (!live(t)) return;
-      celebrate(); DinoGame.chime(0);
+      celebrate(); DinoGame.chime(0); learned[want] = true; renderMission(want);
       await sayWait('Yes! ' + (want === 'egg' ? 'An egg!' : want === 'rock' ? 'A rock!' : 'A dino!')); if (!live(t)) return;
       choicesEl.classList.remove('locked');
     }
     choicesEl.innerHTML = ''; bubble.onclick = null; bubble.classList.remove('tappable');
     DinoGame.happy();
-    setHint('¡Las tres palabras! Ahora, a jugar.');
+    setHint('¡Las tres palabras están en la bolsa de Dino! Ahora, a buscar el huevo.');
+    await sayWait('Now you know Dino\'s words. Let\'s find his egg!'); if (!live(t)) return;
     setControls({ label: 'Seguir →', fn: next });
   };
 
   // ③ Play — the egg-hunt game
   SCREEN.play = function (t) {
-    setControls(null);
+    setControls(null); renderMission();
     setHint('Busca 3 huevos y 3 piedras · flechas ← → para caminar, ESPACIO para saltar (en tablet: botones en pantalla)');
     say('Find three eggs and three rocks!');
     hunt = EggHunt.start(stage, { say: say, onWin: function () {
@@ -270,65 +301,57 @@
     } });
   };
 
-  // ④ Speak 1 — repeat the words
+  // ④ Speak 1 — repeat the words (word card + ¡Lo dije! on the stage)
   SCREEN.words = async function (t) {
-    setControls(null);
-    objectsEl.innerHTML = NOUNS.map(function (n) {
-      return '<div class="obj" data-w="' + n[0] + '"><span>' + ic(n[0], 46) + '</span><span class="lbl">' + n[1] + '</span></div>';
-    }).join('');
-    var els = [].slice.call(objectsEl.children);
+    setControls(null); renderMission();
     setHint('Repetid cada palabra en voz alta con Dino.');
     await sayWait('Repeat after me!'); if (!live(t)) return;
-    for (var i = 0; i < els.length; i++) {
-      await moveTo(els[i]); if (!live(t)) return;
-      els[i].classList.add('hot');
+    for (var i = 0; i < NOUNS.length; i++) {
+      var card = wordCard({ icon: NOUNS[i][0], title: NOUNS[i][1], kind: 'mic', label: '¡Lo dije!', prog: (i + 1) + '/3' });
       await sayWait(NOUNS[i][1] + '!'); if (!live(t)) return;
       await sayWait('Your turn!'); if (!live(t)) return;
-      turnBadge('mic');
       setHint('Tu turno: di “' + NOUNS[i][1] + '” en voz alta · luego toca “¡Lo dije!”');
-      await askTap('¡Lo dije!'); if (!live(t)) return;
-      clearTurn(); els[i].classList.remove('hot'); els[i].classList.add('said'); DinoGame.chime(0);
+      await askOn(card); if (!live(t)) return;
+      DinoGame.chime(0);
     }
-    await DinoGame.center(); if (!live(t)) return; DinoGame.happy();
+    DinoGame.happy();
     setHint('¡Muy bien! Las tres palabras dichas.');
     setControls({ label: 'Seguir →', fn: next });
   };
 
   // ④ Speak 2 — repeat the sentences while Dino does the action
   SCREEN.sentences = async function (t) {
-    setControls(null);
+    setControls(null); renderMission();
     await DinoGame.center(); if (!live(t)) return;
     for (var i = 0; i < VERBS.length; i++) {
       var v = VERBS[i], sentence = 'The dino is ' + v[0] + '.';
-      choicesEl.innerHTML = VERBS.map(function (x, k) { return '<span class="choice tag' + (k === i ? ' cur' : '') + (k < i ? ' done' : '') + '">' + ico(x[2]) + x[1] + '</span>'; }).join('');
+      var card = wordCard({ icon: v[2], title: sentence, kind: 'mic', label: '¡Lo dije!', prog: (i + 1) + '/3' });
       setHint('Escuchad la frase y mirad a Dino.');
       await Promise.all([sayWait(sentence), DinoGame.act(v[0])]); if (!live(t)) return;
       await sayWait('Your turn!'); if (!live(t)) return;
-      speakSilent(sentence); turnBadge('mic', false, true);
       DinoGame.act(v[0]); // Dino does it again while the child says the sentence
       setHint('Tu turno: di “' + sentence + '” mientras Dino lo hace · luego toca “¡Lo dije!”');
-      await askTap('¡Lo dije!'); if (!live(t)) return;
-      clearTurn(); DinoGame.chime(0);
+      await askOn(card); if (!live(t)) return;
+      DinoGame.chime(0);
     }
-    if (!live(t)) return;
-    choicesEl.innerHTML = ''; DinoGame.happy(); hideBubble();
+    DinoGame.happy();
     setHint('¡Tres frases completas!');
     setControls({ label: 'Seguir →', fn: next });
   };
 
   // ④ Speak 3 — What did you find? (answer from memory)
   SCREEN.found = async function (t) {
-    setControls(null);
+    setControls(null); renderMission();
     await DinoGame.center(); if (!live(t)) return;
-    var asks = [['What did you find?', 'egg', 'Egg! Yes! You found an egg!'], ['What else did you find?', 'rock', 'Rock! Yes! You found a rock!']];
+    var asks = [['What did you find?', 'Egg! Yes! You found an egg!'], ['What else did you find?', 'Rock! Yes! You found a rock!']];
     for (var i = 0; i < asks.length; i++) {
       setHint('Dino pregunta. Tu hijo responde de memoria, en voz alta.');
+      var card = wordCard({ title: asks[i][0], kind: 'mic', label: '¡Lo dije!', big: true });
       await sayWait(asks[i][0]); if (!live(t)) return;
-      turnBadge('mic', true);
       setHint('Tu turno: di en voz alta lo que encontraste · luego toca “¡Lo dije!”');
-      await askTap('¡Lo dije!'); if (!live(t)) return;
-      clearTurn(); celebrate(); DinoGame.happy();
-      await sayWait(asks[i][2]); if (!live(t)) return;
+      await askOn(card); if (!live(t)) return;
+      celebrate(); DinoGame.happy();
+      await sayWait(asks[i][1]); if (!live(t)) return;
     }
     setHint('¡Lo recordó todo! Vamos a repasar las palabras.');
     setControls({ label: 'Seguir →', fn: next });
@@ -336,6 +359,7 @@
 
   // ⑤ Summary — flashcards of everything learned
   SCREEN.summary = function (t) {
+    renderMission();
     stage.hidden = true; var panel = $('summary'); panel.hidden = false;
     var cards = NOUNS.map(function (n) { return [n[0], n[1], n[2]]; }).concat(VERBS.map(function (v) { return [v[2], v[2], v[3]]; }));
     panel.innerHTML = '<h2 class="sum-title">Today you learned 6 words!</h2><div class="flash-grid">' + cards.map(function (c) {
@@ -351,6 +375,7 @@
 
   // ⑤ Celebration + the physical artifact tease (only after the summary)
   SCREEN.end = async function (t) {
+    missionDone = true; renderMission();
     celebrate(); DinoGame.happy();
     $('done').innerHTML =
       '<div class="done-card end-card"><div class="end-ic">' + ic('egg', 64) + '</div>' +

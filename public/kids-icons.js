@@ -58,6 +58,8 @@
       '<path d="M24 4q2 16 20 20-18 4-20 20-2-16-20-20 18-4 20-20z" fill="' + PINK + '" ' + S + '/>',
     dot:
       '<circle cx="24" cy="24" r="14" fill="' + SKY + '" ' + S + '/>',
+    tap:
+      '<path d="M9 5l0 30 8-7 6 13 6-3-6-13 11 0z" fill="' + CREAM + '" ' + S + '/>',
     soundOn:
       '<path d="M7 18h9l10-8v28l-10-8H7z" fill="' + CREAM + '" ' + S + '/>' +
       '<path d="M32 17q5 7 0 14M37 12q9 12 0 24" fill="none" ' + S + '/>',
