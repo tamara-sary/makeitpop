@@ -381,8 +381,8 @@
 
       <div class="thanks" id="thanks">
         <div class="big">¡Gracias! 🎉</div>
-        <p>Te avisaremos cuando abramos las primeras plazas.</p>
-        <p style="font-size:13px;margin-top:8px">(Prototipo: este formulario no envía datos todavía.)</p>
+        <p>Pulsa <strong>Enviar</strong> en WhatsApp para terminar. Te avisaremos cuando abramos las primeras plazas.</p>
+        <p style="font-size:14px;margin-top:10px">¿No se abrió WhatsApp? <a id="wa-link" href="#" target="_blank" rel="noopener">Pulsa aquí</a>.</p>
       </div>
     </form>
   </div>
@@ -396,13 +396,26 @@
 </footer>
 
 <script>
-  // Waitlist prototype: swap form for a thank-you state (no backend yet).
+  // Waitlist: opens WhatsApp with a prefilled message to the owner.
+  const WA_NUMBER = '34613049600';
   const form = document.getElementById('wl');
   const thanks = document.getElementById('thanks');
   form.addEventListener('submit', function (e) {
     e.preventDefault();
+    const v = function (id) { return document.getElementById(id).value.trim(); };
+    const text = [
+      '¡Hola! Quiero una plaza en Make it happen kids 🎉',
+      '',
+      'Nombre: ' + v('nombre'),
+      'Email: ' + v('email'),
+      'Edad del niño: ' + v('edad'),
+      'Le apasiona: ' + v('interes')
+    ].join('\n');
+    const url = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(text);
     form.querySelectorAll('input,select,label,button[type=submit]').forEach(function (el) { el.style.display = 'none'; });
     thanks.style.display = 'block';
+    document.getElementById('wa-link').href = url;
+    window.open(url, '_blank', 'noopener');
   });
 </script>
 </body>
