@@ -168,7 +168,7 @@
       <a href="/kids.html" aria-current="page">Kids</a>
       <a href="/steam-room">Games</a>
     </nav>
-    <a class="btn btn-sm" href="/kids-demo.html">Prueba gratis</a>
+    <a class="btn btn-sm" href="#lista">Reserva clase gratis</a>
   </div>
 </header>
 
@@ -182,8 +182,8 @@
       <h1>Inglés que <span class="hl">tu hijo quiere</span> aprender</h1>
       <p class="sub">Lecciones de 20 minutos construidas alrededor de lo que tu hijo ya ama. Tú escribes su edad y lo que le apasiona; la IA crea una lección protagonizada por él.</p>
       <div class="cta-row">
-        <a class="btn" href="/kids-demo.html">Prueba una lección gratis</a>
-        <a class="btn ghost" href="#metodo">Cómo funciona</a>
+        <a class="btn" href="#lista">Reserva tu clase gratis</a>
+        <a class="btn ghost" href="/kids-demo.html">Prueba una lección de la app</a>
       </div>
     </div>
     <div>
@@ -352,8 +352,8 @@
 <!-- LISTA DE ESPERA -->
 <section id="lista">
   <div class="wrap">
-    <h2 class="h2">¿Listos para que aprenda inglés jugando?</h2>
-    <p class="sub">Déjanos sus datos y te avisaremos cuando abramos las primeras plazas.</p>
+    <h2 class="h2">Reserva su clase gratis</h2>
+    <p class="sub">Clases de inglés en directo, en grupos pequeños, a partir del 8 de enero. La primera clase es gratis. Déjanos sus datos y te confirmamos horario por WhatsApp.</p>
     <form class="waitlist" id="wl">
       <label for="nombre">Tu nombre</label>
       <input id="nombre" name="nombre" type="text" required autocomplete="name">
@@ -376,12 +376,13 @@
       </select>
 
       <div style="margin-top:20px">
-        <button class="btn coral" type="submit">Quiero una plaza</button>
+        <button class="btn coral" type="submit">Reservar clase gratis</button>
+        <p style="font-size:13px;margin-top:10px">Después: 25 €/mes (se paga cada semana), sin permanencia.</p>
       </div>
 
       <div class="thanks" id="thanks">
-        <div class="big">¡Gracias! 🎉</div>
-        <p>Pulsa <strong>Enviar</strong> en WhatsApp para terminar. Te avisaremos cuando abramos las primeras plazas.</p>
+        <div class="big">¡Casi listo! 🎉</div>
+        <p>Pulsa <strong>Enviar</strong> en WhatsApp para terminar. Te confirmaremos el horario de la clase gratis por WhatsApp.</p>
         <p style="font-size:14px;margin-top:10px">¿No se abrió WhatsApp? <a id="wa-link" href="#" target="_blank" rel="noopener">Pulsa aquí</a>.</p>
       </div>
     </form>
@@ -404,7 +405,7 @@
     e.preventDefault();
     const v = function (id) { return document.getElementById(id).value.trim(); };
     const text = [
-      '¡Hola! Quiero una plaza en Make it happen kids 🎉',
+      '¡Hola! Quiero reservar la clase gratis de Make it happen kids (a partir del 8 de enero) 🎉',
       '',
       'Nombre: ' + v('nombre'),
       'Email: ' + v('email'),
