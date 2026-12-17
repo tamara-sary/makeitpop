@@ -12,6 +12,7 @@ import Archive from './pages/Archive'
 import SteamRoom from './pages/SteamRoom'
 import Home from './pages/Home'
 import Profile from './pages/Profile'
+import { DinoLesson } from './components/DinoLesson'
 
 // Supabase sends people to the Site URL (often "/") when /auth/callback isn't on its Redirect URLs list.
 // If a sign-in token or error lands on any other page, hand it to the callback instead of dropping it.
@@ -40,6 +41,8 @@ function Main({ children }: { children: ReactNode }) {
   const editor = pathname === '/today' || pathname.startsWith('/day/')
   // the landing is a full-bleed poster: no grid, no max width
   if (pathname === '/') return <main className="min-w-0">{children}</main>
+  // kids lesson is full-screen: no MenuBar, no wrapper
+  if (pathname === '/dino-game') return <>{children}</>
   return <main className={editor ? 'grid gap-12 pb-8' : 'mx-auto grid max-w-7xl gap-12 px-4 py-8 sm:py-10'}>{children}</main>
 }
 
@@ -56,6 +59,7 @@ export default function App() {
         <Main>
           <Routes>
             <Route path="/" element={<Home />} />
+            <Route path="/dino-game" element={<DinoLesson />} />
             <Route path="/today" element={<DayPage />} />
             <Route path="/day/:n" element={<DayPage />} />
             <Route path="/archive" element={<Archive />} />
